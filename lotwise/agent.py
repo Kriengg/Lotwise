@@ -11,7 +11,7 @@ from google.adk.agents import LlmAgent
 from google.adk.workflow import Workflow
 
 from lotwise.config import MODEL
-from lotwise.tools import hamilton_rules, parcels, report
+from lotwise.tools import feasibility, hamilton_rules, money, parcels, report
 
 zoning_agent = LlmAgent(
     name="zoning",
@@ -34,26 +34,37 @@ zoning_agent = LlmAgent(
 feasibility_agent = LlmAgent(
     name="feasibility",
     model=MODEL,
-    description="Site checks (fire access, servicing). Phase 2 placeholder.",
+    description="Site checks after zoning: servicing, fire access, basement code minimums, flags.",
     instruction=(
         "Zoning result: {zoning?}\n\n"
-        "You are the site feasibility step. Its tools (fire access, servicing, coverage) "
-        "arrive in Phase 2. List, for each suite type that passed zoning, the checks that "
-        "are still pending. Do not invent measurements, numbers or verdicts."
+        "You are the site feasibility step for Hamilton, Ontario. Call check_site_feasibility, "
+        "passing only facts the homeowner actually stated (never estimate a measurement). "
+        "Report, per suite type, each check's status and detail, the clause and source, and the "
+        "flags a professional must clear. For any needs_input check, list the exact question to "
+        "ask the homeowner. For a garden or laneway suite, repeat the zoning envelope (maximum "
+        "footprint, floor area and height). Never decide a check yourself."
     ),
+    tools=[feasibility.check_site_feasibility],
     output_key="site",
 )
 
 money_agent = LlmAgent(
     name="money",
     model=MODEL,
-    description="Cost, rent, payback and financing. Phase 2 placeholder.",
+    description="Build cost range, CMHC rent range, simple payback and financing programs.",
     instruction=(
         "Site result: {site?}\n\n"
-        "You are the money step. Cost, rent and financing tables arrive in Phase 2. "
-        "State that cost range, rent estimate, payback and financing are not yet computed. "
-        "Do not quote any dollar figure, rent or program."
+        "You are the money step. For each suite type that passed zoning, call "
+        "estimate_suite_economics with the bedroom count the homeowner gave; if they gave none, "
+        "say which question to ask instead of guessing. Then call list_financing_options with "
+        "only the figures the homeowner gave; if they gave no project cost, pass the central "
+        "build cost and say so. Quote only numbers the tools return, with their source and "
+        "survey date. Explain that costs are declared values on 2026 City of Hamilton permits "
+        "and list what they exclude; say when the sample is small. Present payback as a range "
+        "and list what it ignores. Name programs under not_offered only to say they are not "
+        "available. Never give financial advice or add a figure or program of your own."
     ),
+    tools=[money.estimate_suite_economics, money.list_financing_options],
     output_key="money",
 )
 
