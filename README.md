@@ -184,4 +184,5 @@ A full run uses about 20 to 60 Gemini calls on the free tier.
 
 1. Sign off each row of `data/hamilton/adu_rules.csv` against the by-law PDF.
 2. Run the Gemini `adk eval` on your laptop and record the baseline score.
-3. Phase 2: feasibility and money tools.
+3. Phase 2 (feasibility and money tools) is in place; data, sources and limits are in
+   [docs/money-and-site-data.md](docs/money-and-site-data.md). Sign off its rows too.

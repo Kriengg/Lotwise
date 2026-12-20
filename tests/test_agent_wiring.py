@@ -28,6 +28,13 @@ def test_zoning_step_uses_deterministic_tools():
     assert names == {"lookup_parcel", "assess_hamilton_suites"}
 
 
+def test_feasibility_and_money_steps_use_deterministic_tools():
+    assert {t.__name__ for t in agent.feasibility_agent.tools} == {"check_site_feasibility"}
+    assert {t.__name__ for t in agent.money_agent.tools} == {
+        "estimate_suite_economics", "list_financing_options",
+    }
+
+
 class EchoLlm(BaseLlm):
     """Offline stand-in for Gemini: replies with the first line of its instruction."""
 

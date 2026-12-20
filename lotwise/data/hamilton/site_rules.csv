@@ -1,0 +1,6 @@
+key,value,unit,clause,applies_to,source_url,verified
+fire_access_max_distance_m,45,m,"OBC Part 9 and Fire Code, as summarised by the City in the 2020 SDU Discussion Paper s. 6.5 and 11.1",detached,https://www.hamilton.ca/sites/default/files/2022-07/zoning-SDU-secondary-dwelling-units-discussion-paper.pdf,false
+basement_min_ceiling_height_m,1.95,m,OBC 2024 Div. B 9.5.3. (basement secondary suite),internal,https://www.oshawa.ca/media/hqmd3xjs/obc-guide-to-basement-secondary-suite.pdf,false
+basement_min_clear_under_beams_m,1.85,m,OBC 2024 Div. B 9.5.3. (under beams and ducts),internal,https://www.oshawa.ca/media/hqmd3xjs/obc-guide-to-basement-secondary-suite.pdf,false
+egress_window_min_area_m2,0.35,m2,OBC 2024 Div. B 9.9.10.1. (bedroom egress window),internal,https://www.oshawa.ca/media/hqmd3xjs/obc-guide-to-basement-secondary-suite.pdf,false
+egress_window_min_dimension_m,0.38,m,OBC 2024 Div. B 9.9.10.1. (no dimension less than 380 mm),internal,https://www.oshawa.ca/media/hqmd3xjs/obc-guide-to-basement-secondary-suite.pdf,false
