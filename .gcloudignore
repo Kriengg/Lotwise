@@ -1,0 +1,5 @@
+# gcloud run deploy --source uploads this folder to Cloud Build; keep it small and secret-free.
+#!include:.dockerignore
+.gcloudignore
+.git
+.gitignore

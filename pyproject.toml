@@ -3,7 +3,7 @@ name = "lotwise"
 version = "0.0.1"
 description = "Secondary-suite feasibility agent for Ontario homeowners (Google ADK)"
 requires-python = ">=3.11"
-dependencies = ["google-adk==2.17.1", "jinja2==3.1.6", "reportlab==5.1.3"]
+dependencies = ["google-adk==2.17.1", "jinja2==3.1.6", "reportlab==5.1.3", "mcp==2.4.0", "a2a-sdk[fastapi]==1.4.1"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

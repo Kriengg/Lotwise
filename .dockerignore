@@ -1,0 +1,15 @@
+.git
+.github
+**/__pycache__
+**/*.pyc
+.venv
+venv
+.pytest_cache
+*.env
+.env
+lotwise/.env
+tests
+docs
+scripts
+*.db
+.adk

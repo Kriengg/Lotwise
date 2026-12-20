@@ -7,11 +7,13 @@ then open http://127.0.0.1:8080 . See README "Web front end".
 Stateless by design: the form posts, the server builds the report and returns HTML. Nothing
 the homeowner types is stored or logged by this app (uvicorn's access log shows only the
 path). POST /report.pdf returns the branded PDF (lotwise/web/pdf.py) for the same answers.
+Agents use /mcp/, /.well-known/agent-card.json and /a2a/* instead (lotwise/web/agent_api.py).
 """
 
 from __future__ import annotations
 
 import os
+from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Any, Optional
 
@@ -22,7 +24,7 @@ from fastapi.templating import Jinja2Templates
 
 from lotwise.config import data_dir, parcel_source
 from lotwise.tools._data import read_csv
-from lotwise.web import narrative
+from lotwise.web import agent_api, narrative
 from lotwise.web.pdf import render_pdf, report_id
 from lotwise.web.report import ReportRequest, build_report
 
@@ -125,7 +127,15 @@ def num(value: Any) -> str:
 
 
 def create_app() -> FastAPI:
-    app = FastAPI(title="Lotwise", docs_url=None, redoc_url=None, openapi_url=None)
+    mcp_server = agent_api.build_mcp_server()
+
+    @asynccontextmanager
+    async def lifespan(_app: FastAPI):
+        async with agent_api.mcp_lifespan(mcp_server):
+            yield
+
+    app = FastAPI(title="Lotwise", docs_url=None, redoc_url=None, openapi_url=None,
+                  lifespan=lifespan)
     app.mount("/static", StaticFiles(directory=HERE / "static"), name="static")
     templates = Jinja2Templates(directory=HERE / "templates")
     templates.env.filters["cad"] = cad
@@ -133,6 +143,8 @@ def create_app() -> FastAPI:
 
     @app.middleware("http")
     async def security_headers(request: Request, call_next):
+        if request.scope["path"] == "/mcp":  # serve /mcp and /mcp/ alike, no 307 for clients
+            request.scope["path"] = "/mcp/"
         response = await call_next(request)
         response.headers["Content-Security-Policy"] = CSP
         response.headers["X-Content-Type-Options"] = "nosniff"
@@ -193,10 +205,17 @@ def create_app() -> FastAPI:
             "Content-Disposition": f'attachment; filename="lotwise-report-{report_id(result)}.pdf"',
         })
 
+    @app.get("/llms.txt", response_class=PlainTextResponse)
+    async def llms_txt() -> str:
+        return agent_api.llms_txt()
+
     @app.get("/healthz", response_class=PlainTextResponse)
     async def healthz() -> str:
         return "ok" if (data_dir() / "hamilton" / "adu_rules.csv").exists() else "missing data"
 
+    # Agent-facing doors (see agent_api.py): A2A card + bindings, and MCP at /mcp/.
+    agent_api.add_a2a_routes(app)
+    app.mount("/mcp", agent_api.mcp_asgi_app(mcp_server))
     return app
 
 

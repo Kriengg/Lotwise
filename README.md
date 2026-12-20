@@ -20,7 +20,7 @@ Pilot city: **Hamilton** (Zoning By-law 05-200). Built on Google Agent Developme
 | 1 | Zoning: real By-law 05-200 s. 4.33 rules, live City parcel lookup, R1/R1a/R2, 20-case regression set | Done (PRs 1-5) |
 | 2 | Site feasibility, costs, rents, payback, financing programs; branded PDF report | Done (PRs 6, 8) |
 | 3 | Homeowner web front end; test with 10 homeowners; sign 3 designer or builder partners | Code done (PR 7). Homeowner tests and partners not started |
-| 4 | Deploy to Cloud Run (Firestore sessions, Cloud Storage, Secret Manager) | Not started |
+| 4 | Deploy to Cloud Run (Toronto), plus agent endpoints: A2A v1.0 card, MCP server, llms.txt | Demo deploy ready ([docs/deploy-cloud-run.md](docs/deploy-cloud-run.md)). Firestore, Cloud Storage, Secret Manager later |
 
 **Not ready for real homeowners yet.** No data row has been signed off by a person
 (`verified=false` everywhere), so every page and PDF shows a test-mode stamp. See
@@ -173,6 +173,19 @@ uvicorn and python-multipart come with ADK; the only extra runtime packages are 
 Privacy: no database, cookies or logs of what is typed; pages are sent `Cache-Control: no-store`
 with a strict Content-Security-Policy. The form asks for no name, email, phone, income or
 mortgage figures.
+
+## For AI agents (A2A and MCP)
+
+The web app also serves other agents, from the same deterministic report (no LLM in the path):
+
+| Endpoint | Protocol |
+| --- | --- |
+| `/.well-known/agent-card.json` | A2A v1.0 agent card; calls go to `/a2a/jsonrpc` (`SendMessage`) or `/a2a/rest/message:send` |
+| `/mcp` | MCP Streamable HTTP, stateless; tools `assess_suite_feasibility`, `list_test_addresses`, `quote_bylaw` |
+| `/llms.txt` | Plain-language map with an example call |
+
+Code: `lotwise/web/agent_api.py`. Tests: `tests/web/test_agent_api.py`. Deploy to Cloud Run:
+[docs/deploy-cloud-run.md](docs/deploy-cloud-run.md) (`deploy\cloudrun-deploy.cmd YOUR_PROJECT_ID`).
 
 ## By-law text and keeping it current
 
