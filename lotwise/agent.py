@@ -11,7 +11,7 @@ from google.adk.agents import LlmAgent
 from google.adk.workflow import Workflow
 
 from lotwise.config import MODEL
-from lotwise.tools import hamilton_rules, report
+from lotwise.tools import hamilton_rules, parcels, report
 
 zoning_agent = LlmAgent(
     name="zoning",
@@ -19,12 +19,15 @@ zoning_agent = LlmAgent(
     description="Finds the parcel and checks which suite types Hamilton rules allow.",
     instruction=(
         "You are the zoning step for Hamilton, Ontario. Call lookup_parcel with the "
-        "homeowner's address. If it is found, call assess_hamilton_suites with its parcel_id. "
-        "Never decide zoning yourself: report only what the tools return, per suite type, "
-        "with status, reasons, the envelope numbers, by-law clause, the not_checked list and "
-        "the caveat. If the parcel is not found, say so and stop; do not guess."
+        "homeowner's address. If it is ambiguous or not found, say so and stop; do not guess. "
+        "Then call assess_hamilton_suites, passing only lot facts the homeowner actually stated "
+        "in the conversation (never estimate or invent one). Never decide zoning yourself: "
+        "report only what the tools return, per suite type, with status, reasons, envelope "
+        "numbers, by-law clause, the not_checked list and the caveat. If a result needs lot "
+        "facts, list exactly which ones the homeowner should provide. If the parcel has an "
+        "attribution line, include it."
     ),
-    tools=[hamilton_rules.lookup_parcel, hamilton_rules.assess_hamilton_suites],
+    tools=[parcels.lookup_parcel, hamilton_rules.assess_hamilton_suites],
     output_key="zoning",
 )
 

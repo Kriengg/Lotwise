@@ -10,8 +10,8 @@ each row citing its clause; rows stay verified=false until a person checks them.
 from __future__ import annotations
 
 import csv
-import re
 from pathlib import Path
+from typing import Any, Optional
 
 from lotwise.config import data_dir
 
@@ -21,8 +21,15 @@ NOT_CHECKED = [
     "Ontario Building Code (fire separation, egress, ceiling height)",
     "Servicing capacity (water, sewer, hydro) and lot grading",
     "Parking (Section 5) and front-yard landscaping (4.35)",
-    "Heritage designation, conservation authority and site-specific exceptions",
+    "Heritage designation and conservation authority regulation",
 ]
+
+INTERNAL_FACTS = ("dwelling_type", "existing_units")
+DETACHED_FACTS = (
+    "dwelling_type", "existing_units", "lot_area_m2", "lot_width_m", "principal_gfa_m2",
+    "principal_ground_floor_m2", "existing_coverage_m2", "rear_yard_depth_m",
+    "min_side_yard_m", "has_lane",
+)
 
 
 def _read_csv(*parts: str) -> list[dict[str, str]]:
@@ -31,87 +38,93 @@ def _read_csv(*parts: str) -> list[dict[str, str]]:
         return list(csv.DictReader(f))
 
 
-def _normalize(address: str) -> str:
-    return re.sub(r"[^a-z0-9]+", " ", address.lower()).strip()
-
-
 def _bool(value: str) -> bool:
     return value.strip().lower() == "true"
-
-
-_FLOATS = (
-    "lot_area_m2", "lot_width_m", "principal_gfa_m2", "principal_ground_floor_m2",
-    "existing_coverage_m2", "rear_yard_depth_m", "min_side_yard_m",
-)
-
-
-def _parcel(row: dict[str, str]) -> dict:
-    p: dict = {k: row[k] for k in ("parcel_id", "address", "zone", "dwelling_type")}
-    p.update({k: float(row[k]) for k in _FLOATS})
-    p["existing_units"] = int(row["existing_units"])
-    p["has_lane"] = _bool(row["has_lane"])
-    return p
-
-
-def _find_parcel(parcel_id: str) -> dict | None:
-    for row in _read_csv("synthetic", "parcels.csv"):
-        if row["parcel_id"] == parcel_id:
-            return _parcel(row)
-    return None
 
 
 def _rules() -> dict[str, dict]:
     return {r["key"]: r for r in _read_csv("hamilton", "adu_rules.csv")}
 
 
-def lookup_parcel(address: str) -> dict:
-    """Find a parcel by street address in the Hamilton parcel table.
-
-    Phase 1a still reads synthetic parcels only. Matching ignores case and punctuation,
-    and "Hamilton" may be omitted.
-
-    Args:
-        address: Street address as the homeowner typed it, e.g. "101 Example Crescent".
-
-    Returns:
-        {"status": "found", "parcel": {...}} or {"status": "not_found", "reason": ...}.
-    """
-    wanted = _normalize(address).removesuffix(" on").removesuffix(" hamilton").strip()
-    for row in _read_csv("synthetic", "parcels.csv"):
-        if _normalize(row["address"]).removesuffix(" hamilton") == wanted:
-            return {"status": "found", "parcel": _parcel(row), "data_source": "synthetic"}
-    return {"status": "not_found", "reason": f"No parcel matches '{address}'."}
+def normalize_bylaw(value: str | None) -> str:
+    """'By-law 05-200' / '05-200' / ' 05-200 ' -> '05-200'."""
+    return (value or "").upper().replace("BY-LAW", "").replace("BYLAW", "").replace("NO.", "").strip()
 
 
-def assess_hamilton_suites(parcel_id: str) -> dict:
-    """Check an in-house suite (ADU) and a garden/laneway suite (ADU - Detached) for a parcel
-    against Hamilton By-law 05-200 s. 4.33.
+def assess_hamilton_suites(
+    tool_context: Any,
+    dwelling_type: Optional[str] = None,
+    existing_units: Optional[int] = None,
+    lot_area_m2: Optional[float] = None,
+    lot_width_m: Optional[float] = None,
+    principal_gfa_m2: Optional[float] = None,
+    principal_ground_floor_m2: Optional[float] = None,
+    existing_coverage_m2: Optional[float] = None,
+    rear_yard_depth_m: Optional[float] = None,
+    min_side_yard_m: Optional[float] = None,
+    has_lane: Optional[bool] = None,
+) -> dict:
+    """Check an in-house suite (ADU) and a garden/laneway suite (ADU - Detached) for the parcel
+    found by lookup_parcel, against Hamilton By-law 05-200 s. 4.33.
 
-    Returns status "pass", "fail" or "needs_review" per suite type, with reasons, the clause
-    and amending by-laws cited, and (for a detached suite) the largest footprint and floor area
-    the rules leave room for.
+    Call lookup_parcel first. Pass only lot facts the homeowner stated; leave the rest empty.
+    A value given here overrides the parcel record. Missing facts give "needs_review" with
+    the list of what is missing, never a guess.
 
     Args:
-        parcel_id: The parcel_id returned by lookup_parcel, e.g. "SYN-0001".
+        dwelling_type: "single_detached", "semi_detached", "townhouse", "duplex" or "triplex".
+        existing_units: Dwelling units on the lot today, counting the main house (usually 1).
+        lot_area_m2: Lot area in square metres.
+        lot_width_m: Lot frontage/width in metres.
+        principal_gfa_m2: Gross floor area of the house, all storeys, square metres.
+        principal_ground_floor_m2: Ground-floor footprint of the house, square metres.
+        existing_coverage_m2: Footprint of all buildings on the lot today (house, garage, sheds).
+        rear_yard_depth_m: Distance from the house's rear wall to the rear lot line, metres.
+        min_side_yard_m: Width of the narrower side yard, metres.
+        has_lane: True if the lot backs onto a public lane.
     """
-    parcel = _find_parcel(parcel_id)
-    if parcel is None:
-        return {"status": "not_found", "reason": f"Unknown parcel_id '{parcel_id}'."}
+    parcel = dict(tool_context.state.get("parcel") or {})
+    if not parcel:
+        return {"status": "error", "reason": "No parcel in session. Call lookup_parcel first."}
+    given = {
+        "dwelling_type": dwelling_type, "existing_units": existing_units,
+        "lot_area_m2": lot_area_m2, "lot_width_m": lot_width_m,
+        "principal_gfa_m2": principal_gfa_m2, "principal_ground_floor_m2": principal_ground_floor_m2,
+        "existing_coverage_m2": existing_coverage_m2, "rear_yard_depth_m": rear_yard_depth_m,
+        "min_side_yard_m": min_side_yard_m, "has_lane": has_lane,
+    }
+    parcel.update({k: v for k, v in given.items() if v is not None})
+    result = assess_parcel(parcel)
+    tool_context.state["assessment"] = result
+    return result
 
-    zones = {r["zone"]: r for r in _read_csv("hamilton", "zones.csv")}
-    zone = zones.get(parcel["zone"])
-    if zone is None:
-        return _all_review(parcel, f"Zone '{parcel['zone']}' is not in the Hamilton zone table.")
-    if not _bool(zone["in_scope"]):
+
+def assess_parcel(parcel: dict) -> dict:
+    """Pure rule check on a parcel dict (see lotwise.tools.parcels for its shape)."""
+    bylaw = normalize_bylaw(parcel.get("parent_bylaw"))
+    zone_code = parcel.get("zone")
+    if bylaw != "05-200":
         return _all_review(
             parcel,
-            f"Zone '{parcel['zone']}' falls under by-law {zone['bylaw']}; "
+            f"This parcel is zoned under by-law {bylaw or 'unknown'}; "
             "Lotwise covers By-law 05-200 only so far.",
-            bylaw=zone["bylaw"],
+            bylaw=bylaw or None,
         )
+    flags = [f for f in parcel.get("exceptions", []) + parcel.get("holdings", []) if f]
+    if flags:
+        return _all_review(
+            parcel,
+            f"Site-specific exception or holding provision applies ({', '.join(flags)}); "
+            "it can change these rules, so a planner must read it.",
+            "05-200",
+        )
+    zones = {r["zone"]: r for r in _read_csv("hamilton", "zones.csv")}
+    zone = zones.get(zone_code)
+    if zone is None or not _bool(zone["in_scope"]):
+        return _all_review(parcel, f"Zone '{zone_code}' is not handled by Lotwise yet.", "05-200")
     if zone["category"] != "urban_residential":
         return _all_review(parcel, f"Zone category '{zone['category']}' is not handled yet.", "05-200")
-    if parcel["dwelling_type"] not in SUPPORTED_DWELLING_TYPES:
+    if parcel.get("dwelling_type") and parcel["dwelling_type"] not in SUPPORTED_DWELLING_TYPES:
         return _all_review(
             parcel,
             f"Dwelling type '{parcel['dwelling_type']}' is not handled yet "
@@ -120,10 +133,19 @@ def assess_hamilton_suites(parcel_id: str) -> dict:
         )
 
     rules = _rules()
-    results = [_internal(parcel, rules), _detached(parcel, rules)]
+    results = []
+    for suite, facts, check in (
+        ("internal", INTERNAL_FACTS, _internal),
+        ("detached", DETACHED_FACTS, _detached),
+    ):
+        missing = [f for f in facts if parcel.get(f) is None]
+        if missing:
+            results.append(_review(suite, f"Need these lot facts from the homeowner: {', '.join(missing)}.", "05-200"))
+        else:
+            results.append(check(parcel, rules))
     all_verified = all(rules[k]["verified"].lower() == "true" for k in rules)
     return {
-        "parcel_id": parcel_id,
+        "parcel_id": parcel.get("parcel_id"),
         "zone": f"{zone['zone']} ({zone['name']}, s. {zone['section']})",
         "bylaw": "05-200",
         "results": results,
@@ -241,8 +263,8 @@ def _review(suite: str, reason: str, bylaw: str | None) -> dict:
 
 def _all_review(p: dict, reason: str, bylaw: str | None = None) -> dict:
     return {
-        "parcel_id": p["parcel_id"],
-        "zone": p["zone"],
+        "parcel_id": p.get("parcel_id"),
+        "zone": p.get("zone"),
         "bylaw": bylaw,
         "results": [_review(s, reason, bylaw) for s in ("internal", "detached")],
         "not_checked": NOT_CHECKED,

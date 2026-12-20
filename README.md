@@ -8,7 +8,8 @@ Pilot city: **Hamilton**. Built on Google Agent Development Kit (ADK) 2.17 and G
 
 **Status (Phase 1a):** the zoning step uses real By-law 05-200 s. 4.33 rules, each row
 citing its clause and source, but no row has been signed off by a person yet
-(`verified=false`), and parcels are still synthetic. Only By-law 05-200 is in scope.
+(`verified=false`). Parcel lookup (Phase 1b) can use live City of Hamilton open data for the
+zone and by-law; lot dimensions still come from the homeowner. Only By-law 05-200 is in scope.
 Do not show results to a real homeowner yet.
 
 ## How it works
@@ -25,7 +26,7 @@ flowchart LR
 
 | Step | Agent | Tools (deterministic Python) | Writes state key | Phase 0 |
 | --- | --- | --- | --- | --- |
-| 1 | `zoning` | `lookup_parcel`, `assess_hamilton_suites` | `zoning` | Working, 05-200 s. 4.33 rules (unverified) |
+| 1 | `zoning` | `lookup_parcel` (synthetic or Hamilton open data), `assess_hamilton_suites` | `zoning` | Working, 05-200 s. 4.33 rules (unverified) |
 | 2 | `feasibility` | none yet | `site` | Placeholder, lists pending checks |
 | 3 | `money` | none yet | `money` | Placeholder, no figures |
 | 4 | `report` | `get_disclaimer` | `report` | Working |
@@ -40,7 +41,9 @@ Gemini picks tools and writes prose; every rule and number comes from the tools.
 lotwise/                  # the ADK app; `adk web` lists it as "lotwise"
   agent.py                # root_agent (Workflow) and the 4 LlmAgents
   config.py               # env-driven settings (model, data dir)
-  tools/hamilton_rules.py # lookup_parcel, assess_hamilton_suites
+  gis/hamilton_open_data.py # ArcGIS client: Addresses, Zoning By-law Boundary, Buildings
+  tools/parcels.py        # lookup_parcel -> session state["parcel"]
+  tools/hamilton_rules.py # assess_hamilton_suites (05-200 s. 4.33)
   tools/report.py         # fixed disclaimer
   data/hamilton/          # 05-200 rule tables, one cited clause per row
   data/synthetic/         # fake parcels for free-tier testing
@@ -93,9 +96,38 @@ macOS/Linux: same steps with `python3 -m venv .venv`, `source .venv/bin/activate
 | 88 Sample Street | Legacy by-law 6593, needs review |
 | 15 Mockingbird Mews | Unknown zone, needs review |
 | 3 Fixture Lane | Semi-detached, needs review |
+| 9 Sandbox Street | Site-specific exception 999, needs review |
 
 These are fictional. On the free Gemini tier, prompts may be used by Google to improve
 its models, so never enter a real homeowner's address or personal data.
+
+## Parcel data (Phase 1b)
+
+Set `LOTWISE_PARCEL_SOURCE=hamilton_open_data` in `lotwise/.env` to look up real addresses.
+
+| What | Source | Public? |
+| --- | --- | --- |
+| Address point | [Addresses](https://services.arcgis.com/rYz782eMbySr2srL/arcgis/rest/services/Addresses/FeatureServer/1) | Yes |
+| Zone, parent by-law, exceptions, holdings | [Zoning By-law Boundary](https://services.arcgis.com/rYz782eMbySr2srL/arcgis/rest/services/Zoning_By_law_Boundary/FeatureServer/1) | Yes |
+| House footprint estimate | [Buildings](https://services.arcgis.com/rYz782eMbySr2srL/arcgis/rest/services/Buildings/FeatureServer/8) (aerial, "best-fit" rectangles) | Yes |
+| Lot area, width, yards | `Hamilton_Assessment_Parcel` (Teranet) needs a token | **No**, so the homeowner supplies these |
+
+Flow: `lookup_parcel` saves the parcel to session state, then `assess_hamilton_suites` reads
+the zone from state (not from the model) and merges only the lot facts the homeowner stated.
+A missing fact gives `needs_review` with the list of what to ask, never a guess. Any
+site-specific exception or holding provision on the zone gives `needs_review`.
+
+Checked live on Dec 20 2026 (`LOTWISE_LIVE_TESTS=1 pytest tests/live`). Address fields store
+full words ("Street", "West"), so the parser expands "St W". A community after a comma
+("..., Dundas") narrows the match. Legacy parent by-laws come back as text such as
+"3581-86 Dundas" or "6593 Former Hamilton". The footprint estimate is the building that
+contains the address point, else the one with the nearest centre within 20 m.
+
+Attribution, shown with every live result: "Contains public sector Data made available under
+the City of Hamilton's Open Data Licence." Check the licence terms before commercial launch.
+
+Privacy: the live lookup sends the address to the City's ArcGIS service, and the chat goes to
+Gemini. On the free tier, use only public addresses or your own, never a client's.
 
 ## Configuration
 
@@ -107,9 +139,10 @@ its models, so never enter a real homeowner's address or personal data.
 | `GOOGLE_CLOUD_PROJECT` / `_LOCATION` | not set | `lotwise-prod` / `northamerica-northeast2` |
 | `LOTWISE_MODEL` | `gemini-3.8-flash` | same |
 | `LOTWISE_DATA_DIR` | defaults to `lotwise/data` | mounted bucket path |
+| `LOTWISE_PARCEL_SOURCE` | `synthetic` (or `hamilton_open_data`) | `hamilton_open_data` |
 
 ## Next (Phase 1)
 
 1. Sign off each row of `data/hamilton/adu_rules.csv` against the by-law PDF.
-2. Replace the synthetic parcel table with a Hamilton open-data parcel and zoning lookup.
+2. Add R1a and the other low-density 05-200 zones to `zones.csv` once each section is checked.
 3. Build a 20-address `adk eval` set.

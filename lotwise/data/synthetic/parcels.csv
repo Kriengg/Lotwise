@@ -1,8 +1,9 @@
-parcel_id,address,zone,dwelling_type,lot_area_m2,lot_width_m,principal_gfa_m2,principal_ground_floor_m2,existing_coverage_m2,rear_yard_depth_m,min_side_yard_m,existing_units,has_lane
-SYN-0001,"101 Example Crescent, Hamilton",R1,single_detached,520,15.0,160,95,95,18.0,1.5,1,true
-SYN-0002,"22 Placeholder Avenue, Hamilton",R1,single_detached,300,9.0,120,70,70,5.0,0.9,1,false
-SYN-0003,"7 Testing Road, Hamilton",R2,single_detached,700,18.0,220,140,300,15.0,2.0,1,false
-SYN-0004,"88 Sample Street, Hamilton",LEGACY-6593,single_detached,450,12.5,150,90,90,12.0,1.5,1,true
-SYN-0005,"15 Mockingbird Mews, Hamilton",ZZ9,single_detached,400,12.0,140,85,85,10.0,1.2,1,false
-SYN-0006,"3 Fixture Lane, Hamilton",R1,semi_detached,330,9.5,130,75,75,12.0,1.2,1,false
-SYN-0007,"40 Stub Court, Hamilton",R1,single_detached,600,16.0,200,110,110,16.0,1.5,4,false
+parcel_id,address,zone,parent_bylaw,exceptions,dwelling_type,lot_area_m2,lot_width_m,principal_gfa_m2,principal_ground_floor_m2,existing_coverage_m2,rear_yard_depth_m,min_side_yard_m,existing_units,has_lane
+SYN-0001,"101 Example Crescent, Hamilton",R1,05-200,,single_detached,520,15.0,160,95,95,18.0,1.5,1,true
+SYN-0002,"22 Placeholder Avenue, Hamilton",R1,05-200,,single_detached,300,9.0,120,70,70,5.0,0.9,1,false
+SYN-0003,"7 Testing Road, Hamilton",R2,05-200,,single_detached,700,18.0,220,140,300,15.0,2.0,1,false
+SYN-0004,"88 Sample Street, Hamilton",D,6593,,single_detached,450,12.5,150,90,90,12.0,1.5,1,true
+SYN-0005,"15 Mockingbird Mews, Hamilton",ZZ9,05-200,,single_detached,400,12.0,140,85,85,10.0,1.2,1,false
+SYN-0006,"3 Fixture Lane, Hamilton",R1,05-200,,semi_detached,330,9.5,130,75,75,12.0,1.2,1,false
+SYN-0007,"40 Stub Court, Hamilton",R1,05-200,,single_detached,600,16.0,200,110,110,16.0,1.5,4,false
+SYN-0008,"9 Sandbox Street, Hamilton",R1,05-200,999,single_detached,520,15.0,160,95,95,18.0,1.5,1,false
