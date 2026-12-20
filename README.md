@@ -6,9 +6,10 @@ Pilot city: **Hamilton**. Built on Google Agent Development Kit (ADK) 2.17 and G
 > **Information only.** Lotwise is not legal, planning, engineering or financial advice.
 > Every report must be reviewed by a qualified professional and confirmed with the City.
 
-**Phase 0 status:** the pipeline runs end to end, but every rule value in
-`lotwise/data/hamilton/` is an **unverified placeholder**, and only By-law 05-200 is
-in scope. Do not show results to a real homeowner yet.
+**Status (Phase 1a):** the zoning step uses real By-law 05-200 s. 4.33 rules, each row
+citing its clause and source, but no row has been signed off by a person yet
+(`verified=false`), and parcels are still synthetic. Only By-law 05-200 is in scope.
+Do not show results to a real homeowner yet.
 
 ## How it works
 
@@ -24,7 +25,7 @@ flowchart LR
 
 | Step | Agent | Tools (deterministic Python) | Writes state key | Phase 0 |
 | --- | --- | --- | --- | --- |
-| 1 | `zoning` | `lookup_parcel`, `assess_hamilton_suites` | `zoning` | Working, placeholder rules |
+| 1 | `zoning` | `lookup_parcel`, `assess_hamilton_suites` | `zoning` | Working, 05-200 s. 4.33 rules (unverified) |
 | 2 | `feasibility` | none yet | `site` | Placeholder, lists pending checks |
 | 3 | `money` | none yet | `money` | Placeholder, no figures |
 | 4 | `report` | `get_disclaimer` | `report` | Working |
@@ -41,7 +42,7 @@ lotwise/                  # the ADK app; `adk web` lists it as "lotwise"
   config.py               # env-driven settings (model, data dir)
   tools/hamilton_rules.py # lookup_parcel, assess_hamilton_suites
   tools/report.py         # fixed disclaimer
-  data/hamilton/          # rule tables (PLACEHOLDERS until Phase 1)
+  data/hamilton/          # 05-200 rule tables, one cited clause per row
   data/synthetic/         # fake parcels for free-tier testing
   .env.example            # LOCAL settings template
   .env.prod.example       # PROD (Phase 4) settings, reference only
@@ -85,11 +86,13 @@ macOS/Linux: same steps with `python3 -m venv .venv`, `source .venv/bin/activate
 
 | Address | Expected zoning result |
 | --- | --- |
-| 101 Example Crescent | R1, all three suite types pass |
-| 22 Placeholder Avenue | R1a, basement passes; garden and laneway fail |
-| 7 Testing Road | R2, laneway not permitted |
+| 101 Example Crescent | R1: in-house suite passes; laneway suite passes, up to 66.5 m2 footprint |
+| 22 Placeholder Avenue | R1: in-house passes; garden suite fails (shallow rear yard, narrow side yard) |
+| 7 Testing Road | R2: garden suite passes, but lot coverage leaves only 15 m2 of footprint |
+| 40 Stub Court | Already 4 units, both fail |
 | 88 Sample Street | Legacy by-law 6593, needs review |
 | 15 Mockingbird Mews | Unknown zone, needs review |
+| 3 Fixture Lane | Semi-detached, needs review |
 
 These are fictional. On the free Gemini tier, prompts may be used by Google to improve
 its models, so never enter a real homeowner's address or personal data.
@@ -107,7 +110,6 @@ its models, so never enter a real homeowner's address or personal data.
 
 ## Next (Phase 1)
 
-1. Transcribe Hamilton 05-200 secondary/additional dwelling unit rules into
-   `data/hamilton/suite_rules.csv` with exact sections, and flip `verified` after review.
+1. Sign off each row of `data/hamilton/adu_rules.csv` against the by-law PDF.
 2. Replace the synthetic parcel table with a Hamilton open-data parcel and zoning lookup.
 3. Build a 20-address `adk eval` set.

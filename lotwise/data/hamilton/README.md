@@ -1,15 +1,30 @@
-# Hamilton rule tables
+# Hamilton rule tables (By-law 05-200)
 
-**Every number in these CSVs is a PLACEHOLDER (`verified=false`).** They exist so the
-pipeline and tests run end to end in Phase 0. Phase 1 replaces each row with values
-transcribed from Hamilton Zoning By-law 05-200 (as amended, incl. By-law 25-038 and
-O. Reg. 462/24), fills `section` with the exact clause, and flips `verified` to `true`
-only after a second person checks it.
+Scope (decided Dec 20 2026): **Zoning By-law 05-200 only.** Parcels under Hamilton's legacy
+by-laws (e.g. former Hamilton 6593, Stoney Creek 3692-92) return `needs_review`.
+
+05-200 calls an in-house suite an **Additional Dwelling Unit (ADU)** (s. 4.33.1) and a garden
+or laneway suite an **Additional Dwelling Unit - Detached** (s. 4.33.2). These rules sit in the
+General Provisions (Section 4) and apply in every zone except Rural and Open Space and Park.
 
 | File | Key | Purpose |
 | --- | --- | --- |
-| `bylaw_map.csv` | `zone` | Which by-law governs a parcel's zone; `in_scope=false` means "not handled yet" |
-| `suite_rules.csv` | `zone, suite_type` | Permission, minimum lot area, setbacks, lane requirement |
+| `zones.csv` | `zone` | Zone name, section, category, and whether Lotwise handles it |
+| `adu_rules.csv` | `key` | One numeric rule per row, with clause, amending by-laws and source URL |
 
-Assumption (not yet confirmed by Krishn): Phase 0/1 covers **By-law 05-200 only**.
-Parcels under the five legacy Hamilton by-laws return `needs_review`.
+Results follow the by-law only: Lotwise adds no thresholds of its own (decided Dec 20 2026).
+
+## Verification
+
+Values were transcribed on Dec 20 2026 from the
+[Aug 2026 consolidation of Section 4](https://www.hamilton.ca/sites/default/files/2026-08/zoningby-law05-200-section4-generalprovisions-aug2026.pdf).
+Every row stays `verified=false` until a person reads the clause in that PDF and signs it off.
+Flip the flag in the same PR that records who checked it.
+
+Known gaps:
+- Semi-detached and townhouse rules (4.33.1 text is ambiguous in the consolidation; a
+  forthcoming amendment aligns it with Planning Act s. 35.1(1)).
+- Rural, agricultural (4.33.3, 4.33.4) and Open Space zones.
+- Side-yard placement of a detached suite (4.0 m from side wall, 5.0 m behind front facade).
+- Only R1 and R2 are in `zones.csv`; add the other Section 15 zones as each is checked.
+- Parking (Section 5), landscaping (4.35), Building Code and servicing are not checked.
