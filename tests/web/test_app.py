@@ -39,7 +39,7 @@ def test_report_renders_verdicts_checklist_citations_and_disclaimer(client):
     assert 'id="src-1"' in t and 'href="#src-1"' in t
     assert "not legal, planning, engineering" in t
     assert "professional review is required" in t
-    assert "Print or save as PDF" in t
+    assert "Download PDF report" in t and "Print this page" in t
     assert r.headers["Cache-Control"] == "no-store"
     assert "script-src 'self'" in r.headers["Content-Security-Policy"]
 

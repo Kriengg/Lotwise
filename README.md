@@ -111,10 +111,16 @@ its models, so never enter a real homeowner's address or personal data.
 A simple homeowner site: an address and lot-facts form, then the feasibility report on one
 printable page (zoning fit, site checks, cost and rent ranges, payback, financing programs,
 the Hamilton permit checklist, the by-law text behind each fail, numbered sources and the
-disclaimer). **Print or save as PDF** in the report uses the browser's print-to-PDF.
+disclaimer). **Download PDF report** returns a branded PDF built on the server
+(`lotwise/web/pdf.py`, ReportLab): a cover page with the Lotwise wordmark, address, date and
+report ID, then the full report with "Page x of y", the report ID and a short disclaimer in
+every footer. The report ID (`LW-<date>-<hash>`) is the same for the same answers on the same
+day. ReportLab is a pure-Python wheel plus Pillow, so no GTK or other native install is needed
+on Windows (WeasyPrint would need GTK). The PDF never includes the optional AI summary, so the
+paid report stays deterministic. **Print this page** still uses the browser.
 
 ```powershell
-pip install -r requirements-dev.txt          # adds jinja2; FastAPI and uvicorn come with ADK
+pip install -r requirements-dev.txt          # adds jinja2 + reportlab; FastAPI and uvicorn come with ADK
 uvicorn lotwise.web.app:app --env-file lotwise/.env --port 8080 --reload
 # open http://127.0.0.1:8080  (adk web can keep running on 8000)
 ```
