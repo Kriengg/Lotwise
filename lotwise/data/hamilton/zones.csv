@@ -1,5 +1,3 @@
-zone,name,bylaw,section,category,in_scope,source_url
-R1,Low Density Residential (R1) Zone,05-200,15.1,urban_residential,true,https://www.hamilton.ca/sites/default/files/2026-05/zoningby-law05-200-section15-1-ldr-r1-zone1-may2026.pdf
-R2,Low Density Residential - Large Lot (R2) Zone,05-200,15.3,urban_residential,true,https://www.hamilton.ca/sites/default/files/2026-05/zoningby-law05-200-section15-3-ldr-large-lot-r2-zone-may2026.pdf
-LEGACY-6593,Former City of Hamilton by-law 6593,6593,,legacy,false,
-LEGACY-3692-92,Former Stoney Creek by-law 3692-92,3692-92,,legacy,false,
+zone,name,section,category,in_scope,source_url
+R1,Low Density Residential (R1) Zone,15.1,urban_residential,true,https://www.hamilton.ca/sites/default/files/2026-05/zoningby-law05-200-section15-1-ldr-r1-zone1-may2026.pdf
+R2,Low Density Residential - Large Lot (R2) Zone,15.3,urban_residential,true,https://www.hamilton.ca/sites/default/files/2026-05/zoningby-law05-200-section15-3-ldr-large-lot-r2-zone-may2026.pdf

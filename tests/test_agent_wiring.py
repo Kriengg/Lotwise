@@ -57,3 +57,43 @@ def test_state_flows_through_pipeline_offline():
     # feasibility's instruction starts with "Zoning result: {zoning?}", so zoning's output reached it.
     assert state["zoning"] in state["site"]
     assert state["site"] in state["money"]
+
+
+class ScriptedLlm(BaseLlm):
+    """Offline stand-in that calls the zoning tools in order, then summarises."""
+
+    model: str = "scripted"
+
+    async def generate_content_async(self, llm_request, stream=False) -> AsyncGenerator[LlmResponse, None]:
+        responses = [
+            p.function_response
+            for c in llm_request.contents
+            for p in (c.parts or [])
+            if p.function_response
+        ]
+        if not responses:
+            call = types.FunctionCall(name="lookup_parcel", args={"address": "101 Example Crescent"})
+        elif len(responses) == 1:
+            call = types.FunctionCall(name="assess_hamilton_suites", args={})
+        else:
+            yield LlmResponse(content=types.Content(role="model", parts=[types.Part(text="done")]))
+            return
+        yield LlmResponse(content=types.Content(role="model", parts=[types.Part(function_call=call)]))
+
+
+def test_zoning_tools_share_parcel_through_session_state():
+    step = agent.zoning_agent.model_copy(update={"model": ScriptedLlm()})
+    wf = Workflow(name="zoning_only", edges=[("START", step)])
+
+    async def run() -> dict:
+        runner = InMemoryRunner(agent=wf, app_name="t")
+        session = await runner.session_service.create_session(app_name="t", user_id="u")
+        msg = types.Content(role="user", parts=[types.Part(text="101 Example Crescent")])
+        async for _ in runner.run_async(user_id="u", session_id=session.id, new_message=msg):
+            pass
+        session = await runner.session_service.get_session(app_name="t", user_id="u", session_id=session.id)
+        return session.state
+
+    state = asyncio.run(run())
+    assert state["parcel"]["parcel_id"] == "SYN-0001"
+    assert {r["status"] for r in state["assessment"]["results"]} == {"pass"}
