@@ -22,6 +22,7 @@ NOT_CHECKED = [
     "Servicing capacity (water, sewer, hydro) and lot grading",
     "Parking (Section 5) and front-yard landscaping (4.35)",
     "Heritage designation and conservation authority regulation",
+    "Official zoning confirmation: ask the City for a Zoning Verification Certificate",
 ]
 
 INTERNAL_FACTS = ("dwelling_type", "existing_units")

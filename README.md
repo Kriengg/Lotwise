@@ -125,7 +125,8 @@ full words ("Street", "West"), so the parser expands "St W". A community after a
 contains the address point, else the one with the nearest centre within 20 m.
 
 Attribution, shown with every live result: "Contains public sector Data made available under
-the City of Hamilton's Open Data Licence." Check the licence terms before commercial launch.
+the City of Hamilton's Open Data Licence." The licence allows commercial use; see
+[docs/data-licences.md](docs/data-licences.md) for the terms and what they require of reports.
 
 Privacy: the live lookup sends the address to the City's ArcGIS service, and the chat goes to
 Gemini. On the free tier, use only public addresses or your own, never a client's.
