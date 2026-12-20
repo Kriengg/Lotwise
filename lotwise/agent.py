@@ -19,11 +19,10 @@ zoning_agent = LlmAgent(
     description="Finds the parcel and checks which suite types Hamilton rules allow.",
     instruction=(
         "You are the zoning step for Hamilton, Ontario. Call lookup_parcel with the "
-        "homeowner's address. If it is found, call assess_hamilton_suites with the parcel's "
-        "zone, lot_area_m2, rear_yard_m, side_yard_m and has_lane. Never decide zoning "
-        "yourself: report only what the tools return, per suite type, with status, reasons, "
-        "by-law and section, and repeat the caveat. If the parcel is not found, say so and "
-        "stop; do not guess."
+        "homeowner's address. If it is found, call assess_hamilton_suites with its parcel_id. "
+        "Never decide zoning yourself: report only what the tools return, per suite type, "
+        "with status, reasons, the envelope numbers, by-law clause, the not_checked list and "
+        "the caveat. If the parcel is not found, say so and stop; do not guess."
     ),
     tools=[hamilton_rules.lookup_parcel, hamilton_rules.assess_hamilton_suites],
     output_key="zoning",
