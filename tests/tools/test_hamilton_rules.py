@@ -57,13 +57,22 @@ def test_shallow_narrow_lot_fails_detached_but_allows_internal():
     assert "walkway" in reasons
 
 
-def test_coverage_headroom_below_viable_threshold_fails():
+def test_small_coverage_headroom_still_passes_with_by_law_envelope():
     det = by_type(hr.assess_hamilton_suites("SYN-0003"))["detached"]
-    # 45% of 700 = 315 m2 cap, 300 m2 already built -> 15 m2 left
-    assert det["status"] == "fail"
+    # 45% of 700 = 315 m2 cap, 300 m2 already built -> 15 m2 left; no non-by-law minimum applies
+    assert det["status"] == "pass"
     assert det["envelope"]["limited_by"] == "lot coverage"
     assert det["envelope"]["max_footprint_m2"] == 15.0
-    assert "product threshold" in det["reasons"][0]
+
+
+def test_no_coverage_left_fails(tmp_path, monkeypatch):
+    shutil.copytree(PACKAGE_DIR / "data", tmp_path, dirs_exist_ok=True)
+    parcels = tmp_path / "synthetic" / "parcels.csv"
+    parcels.write_text(parcels.read_text().replace("700,18.0,220,140,300,", "700,18.0,220,140,320,"))
+    monkeypatch.setenv("LOTWISE_DATA_DIR", str(tmp_path))
+    det = by_type(hr.assess_hamilton_suites("SYN-0003"))["detached"]
+    assert det["status"] == "fail"
+    assert "no room" in det["reasons"][0]
 
 
 def test_lot_at_unit_cap_fails_both():

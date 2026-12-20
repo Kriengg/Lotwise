@@ -11,7 +11,8 @@ General Provisions (Section 4) and apply in every zone except Rural and Open Spa
 | --- | --- | --- |
 | `zones.csv` | `zone` | Zone name, section, category, and whether Lotwise handles it |
 | `adu_rules.csv` | `key` | One numeric rule per row, with clause, amending by-laws and source URL |
-| `product_assumptions.csv` | `key` | Lotwise thresholds that are **not** by-law rules |
+
+Results follow the by-law only: Lotwise adds no thresholds of its own (decided Dec 20 2026).
 
 ## Verification
 

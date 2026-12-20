@@ -88,7 +88,7 @@ macOS/Linux: same steps with `python3 -m venv .venv`, `source .venv/bin/activate
 | --- | --- |
 | 101 Example Crescent | R1: in-house suite passes; laneway suite passes, up to 66.5 m2 footprint |
 | 22 Placeholder Avenue | R1: in-house passes; garden suite fails (shallow rear yard, narrow side yard) |
-| 7 Testing Road | R2: garden suite fails, only 15 m2 of lot coverage left |
+| 7 Testing Road | R2: garden suite passes, but lot coverage leaves only 15 m2 of footprint |
 | 40 Stub Court | Already 4 units, both fail |
 | 88 Sample Street | Legacy by-law 6593, needs review |
 | 15 Mockingbird Mews | Unknown zone, needs review |

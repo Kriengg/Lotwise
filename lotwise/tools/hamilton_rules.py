@@ -64,10 +64,6 @@ def _rules() -> dict[str, dict]:
     return {r["key"]: r for r in _read_csv("hamilton", "adu_rules.csv")}
 
 
-def _assumptions() -> dict[str, float]:
-    return {r["key"]: float(r["value"]) for r in _read_csv("hamilton", "product_assumptions.csv")}
-
-
 def lookup_parcel(address: str) -> dict:
     """Find a parcel by street address in the Hamilton parcel table.
 
@@ -124,7 +120,7 @@ def assess_hamilton_suites(parcel_id: str) -> dict:
         )
 
     rules = _rules()
-    results = [_internal(parcel, rules), _detached(parcel, rules, _assumptions())]
+    results = [_internal(parcel, rules), _detached(parcel, rules)]
     all_verified = all(rules[k]["verified"].lower() == "true" for k in rules)
     return {
         "parcel_id": parcel_id,
@@ -173,7 +169,7 @@ def _internal(p: dict, rules: dict) -> dict:
     }
 
 
-def _detached(p: dict, rules: dict, assumptions: dict) -> dict:
+def _detached(p: dict, rules: dict) -> dict:
     reasons: list[str] = []
     if p["existing_units"] >= _num(rules, "max_dwelling_units_per_lot"):
         reasons.append(f"Lot already has {p['existing_units']} units; the maximum is "
@@ -211,12 +207,9 @@ def _detached(p: dict, rules: dict, assumptions: dict) -> dict:
     binding = min(caps, key=caps.get)
     max_gfa = min(_num(rules, "detached_max_gfa_m2"), p["principal_gfa_m2"])
 
-    min_viable = assumptions["min_viable_detached_footprint_m2"]
-    if not reasons and max_footprint < min_viable:
-        reasons.append(
-            f"Rules leave room for only {max_footprint:.0f} m2 of footprint (limited by {binding}); "
-            f"Lotwise treats under {min_viable:g} m2 as impractical (product threshold, not a by-law rule)."
-        )
+    # By-law limits only: no Lotwise-specific minimum size (decided Dec 20 2026).
+    if not reasons and max_footprint <= 0:
+        reasons.append(f"The by-law leaves no room for a detached suite footprint (limited by {binding}).")
 
     return {
         "suite_type": "detached",
