@@ -26,5 +26,7 @@ Known gaps:
   forthcoming amendment aligns it with Planning Act s. 35.1(1)).
 - Rural, agricultural (4.33.3, 4.33.4) and Open Space zones.
 - Side-yard placement of a detached suite (4.0 m from side wall, 5.0 m behind front facade).
-- Only R1 and R2 are in `zones.csv`; add the other Section 15 zones as each is checked.
+- `zones.csv` covers the low-density zones R1, R1a and R2 (names from s. 2.1 j). R1a's
+  section number 15.2 is inferred from the order of 15.1 (R1) and 15.3 (R2); confirm it.
+  The mid-rise zones R3, R4 and R4a are not handled yet.
 - Parking (Section 5), landscaping (4.35), Building Code and servicing are not checked.

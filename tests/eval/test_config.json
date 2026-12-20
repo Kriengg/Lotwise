@@ -1,0 +1,6 @@
+{
+  "criteria": {
+    "tool_trajectory_avg_score": {"threshold": 1.0, "match_type": "IN_ORDER", "ignore_args": true},
+    "tool_parameter_match": {"threshold": 0.9, "match_type": "IN_ORDER"}
+  }
+}

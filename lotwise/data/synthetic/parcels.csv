@@ -7,3 +7,9 @@ SYN-0005,"15 Mockingbird Mews, Hamilton",ZZ9,05-200,,single_detached,400,12.0,14
 SYN-0006,"3 Fixture Lane, Hamilton",R1,05-200,,semi_detached,330,9.5,130,75,75,12.0,1.2,1,false
 SYN-0007,"40 Stub Court, Hamilton",R1,05-200,,single_detached,600,16.0,200,110,110,16.0,1.5,4,false
 SYN-0008,"9 Sandbox Street, Hamilton",R1,05-200,999,single_detached,520,15.0,160,95,95,18.0,1.5,1,false
+SYN-0009,"12 Mock Orange Way, Hamilton",R1a,05-200,,single_detached,330,10.0,140,80,80,14.0,1.2,1,false
+SYN-0010,"5 Dummy Drive, Hamilton",R1,05-200,,single_detached,450,13.0,60,60,60,15.0,1.5,1,false
+SYN-0011,"18 Stand-in Street, Hamilton",R1,05-200,,single_detached,520,15.0,180,100,100,16.0,1.5,3,false
+SYN-0012,"61 Proxy Place, Hamilton",R1,05-200,,single_detached,420,12.0,150,90,90,14.0,0.8,1,true
+SYN-0013,"77 Surrogate Road, Hamilton",R2,05-200,,single_detached,900,20.0,280,150,150,20.0,2.5,1,false
+SYN-0014,"4 Edge Case Court, Hamilton",R1,05-200,,single_detached,400,12.0,150,90,90,5.2,1.5,1,false
