@@ -1,0 +1,38 @@
+name: bylaw-watch
+# Weekly: has the City published a new 05-200 Section 4 consolidation?
+# If yes, open an issue with the s. 4.33 text diff. Follow docs/SOP-bylaw-updates.md.
+on:
+  schedule:
+    - cron: "0 13 * * 1"  # Mondays 13:00 UTC (8 or 9 AM Toronto)
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: sudo apt-get install -y poppler-utils
+      - name: Compare with the City's current consolidation
+        id: sync
+        run: |
+          set +e
+          python scripts/bylaw_sync.py update > report.txt 2>&1
+          code=$?
+          cat report.txt
+          echo "code=$code" >> "$GITHUB_OUTPUT"
+          if [ "$code" -ne 0 ] && [ "$code" -ne 10 ]; then exit "$code"; fi
+      - name: Open an issue when the by-law changed
+        if: steps.sync.outputs.code == '10'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="By-law 05-200 Section 4: new consolidation published"
+          existing=$(gh issue list --state open --search "$title in:title" --json number --jq 'length')
+          if [ "$existing" != "0" ]; then echo "Issue already open"; exit 0; fi
+          { echo "The weekly check found a newer Section 4 file. Follow docs/SOP-bylaw-updates.md."; echo; echo '```diff'; head -c 60000 report.txt; echo '```'; } > body.md
+          gh issue create --title "$title" --body-file body.md

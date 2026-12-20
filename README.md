@@ -29,7 +29,7 @@ flowchart LR
 | 1 | `zoning` | `lookup_parcel` (synthetic or Hamilton open data), `assess_hamilton_suites` | `zoning` | Working, 05-200 s. 4.33 rules (unverified) |
 | 2 | `feasibility` | none yet | `site` | Placeholder, lists pending checks |
 | 3 | `money` | none yet | `money` | Placeholder, no figures |
-| 4 | `report` | `get_disclaimer` | `report` | Working |
+| 4 | `report` | `quote_bylaw`, `get_disclaimer` | `report` | Working; quotes the clause behind each fail or review |
 
 The root is an ADK `Workflow` with one linear chain (`START -> zoning -> feasibility -> money -> report`).
 ADK 2.17 deprecates `SequentialAgent` in favour of `Workflow`; the behaviour is the same.
@@ -44,7 +44,9 @@ lotwise/                  # the ADK app; `adk web` lists it as "lotwise"
   gis/hamilton_open_data.py # ArcGIS client: Addresses, Zoning By-law Boundary, Buildings
   tools/parcels.py        # lookup_parcel -> session state["parcel"]
   tools/hamilton_rules.py # assess_hamilton_suites (05-200 s. 4.33)
+  tools/bylaw_text.py     # quote_bylaw: verbatim s. 4.33 clause text for explanations
   tools/report.py         # fixed disclaimer
+  data/hamilton/bylaw/    # stored Section 4 PDF + extracted s. 4.33 text (see SOP)
   data/hamilton/          # 05-200 rule tables, one cited clause per row
   data/synthetic/         # fake parcels for free-tier testing
   .env.example            # LOCAL settings template
@@ -101,6 +103,17 @@ macOS/Linux: same steps with `python3 -m venv .venv`, `source .venv/bin/activate
 
 These are fictional. On the free Gemini tier, prompts may be used by Google to improve
 its models, so never enter a real homeowner's address or personal data.
+
+## By-law text and keeping it current
+
+Pass or fail comes from `adu_rules.csv`. The report agent quotes the exact by-law wording
+with `quote_bylaw("4.33.2 d)")`, which reads text extracted from the stored City PDF.
+s. 4.33 is about 4 pages (about 3k tokens), so a deterministic clause lookup is used instead of
+embeddings or a vector store. It returns exact text with exact citations, costs nothing and
+works offline. Revisit this when we cover many sections or cities.
+
+The update procedure (weekly GitHub Action, diff, re-verify, test, approve) is in
+[docs/SOP-bylaw-updates.md](docs/SOP-bylaw-updates.md).
 
 ## Parcel data (Phase 1b)
 
