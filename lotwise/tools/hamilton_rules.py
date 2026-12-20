@@ -167,7 +167,7 @@ def _cite(rules: dict, *keys: str) -> dict:
     first = rules[keys[0]]
     return {
         "bylaw": "05-200",
-        "clause": first["clause"],
+        "clause": "; ".join(dict.fromkeys(rules[k]["clause"] for k in keys)),
         "amending_bylaws": first["amending_bylaws"],
         "source_url": first["source_url"],
         "rule_verified": all(rules[k]["verified"].lower() == "true" for k in keys),
@@ -247,8 +247,9 @@ def _detached(p: dict, rules: dict) -> dict:
             "max_height_m": _num(rules, "detached_max_height_m"),
             "location": "rear and/or interior side yard only",
         },
-        **_cite(rules, "detached_min_rear_setback_m", "detached_min_separation_rear_m",
-                "detached_max_combined_coverage_pct", "detached_max_gfa_m2"),
+        **_cite(rules, "detached_min_side_setback_m", "detached_min_walkway_m",
+                "detached_min_separation_rear_m", "detached_max_height_m", "detached_max_gfa_m2",
+                "detached_max_combined_coverage_pct", "detached_small_house_footprint_cap_pct"),
     }
 
 

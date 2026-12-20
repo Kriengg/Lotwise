@@ -14,19 +14,26 @@ General Provisions (Section 4) and apply in every zone except Rural and Open Spa
 
 Results follow the by-law only: Lotwise adds no thresholds of its own (decided Dec 20 2026).
 
-## Verification
+## Sources and verification
 
-Values were transcribed on Dec 20 2026 from the
-[Aug 2026 consolidation of Section 4](https://www.hamilton.ca/sites/default/files/2026-08/zoningby-law05-200-section4-generalprovisions-aug2026.pdf).
-Every row stays `verified=false` until a person reads the clause in that PDF and signs it off.
-Flip the flag in the same PR that records who checked it.
+The City replaces each consolidation PDF with a new file name when the by-law is amended,
+so old links go dead. The current files are listed on the City's
+[Zoning By-law 05-200 page](https://www.hamilton.ca/build-invest-grow/planning-development/zoning/zoning-by-law-05-200).
+`sources.csv` records the exact file each row was checked against, with its SHA-256.
+
+On Dec 20 2026 every row of `adu_rules.csv` was compared, value and clause, with the text of
+the Dec 16 2026 Section 4 consolidation (downloaded and extracted with `pdftotext`). All
+values match. Rows stay `verified=false` until a person signs them off against the PDF;
+flip the flag in a PR that names who checked it.
+
+To refresh: download the new PDF from the City page, compare 4.33 to 4.33.2, update
+`source_url`, `amending_bylaws` and `sources.csv`, and run `LOTWISE_LIVE_TESTS=1 pytest tests/live`.
 
 Known gaps:
-- Semi-detached and townhouse rules (4.33.1 text is ambiguous in the consolidation; a
-  forthcoming amendment aligns it with Planning Act s. 35.1(1)).
+- Semi-detached and townhouse rules. By-law 26-179 (Oct 7 2026) now allows up to two ADUs
+  per semi or townhouse unit, with at most three units on a divided lot (4.33 c) i)).
 - Rural, agricultural (4.33.3, 4.33.4) and Open Space zones.
 - Side-yard placement of a detached suite (4.0 m from side wall, 5.0 m behind front facade).
-- `zones.csv` covers the low-density zones R1, R1a and R2 (names from s. 2.1 j). R1a's
-  section number 15.2 is inferred from the order of 15.1 (R1) and 15.3 (R2); confirm it.
-  The mid-rise zones R3, R4 and R4a are not handled yet.
+- `zones.csv` covers the low-density zones R1 (15.1), R1a (15.2) and R2 (15.3), each
+  checked against its Dec 16 2026 section PDF. Mid-rise R3, R4 and R4a are not handled yet.
 - Parking (Section 5), landscaping (4.35), Building Code and servicing are not checked.

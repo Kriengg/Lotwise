@@ -43,7 +43,7 @@ def test_roomy_r1_lot_passes_both_and_is_capped_by_small_house_rule():
     assert det["envelope"]["limited_by"] == "70% of house ground floor"
     assert det["envelope"]["max_gfa_m2"] == 75
     assert det["envelope"]["max_height_m"] == 6.0
-    assert det["clause"] == "4.33.2"
+    assert det["clause"] == "4.33.2 d); 4.33.2 f); 4.33.2 g) i); 4.33.2 h); 4.33.2 i); 4.33.2 i) i); 4.33.2 i) ii)"
     assert "05-200" in out["bylaw"]
 
 
@@ -120,6 +120,13 @@ def test_every_rule_row_cites_clause_and_source():
         assert row["clause"].startswith("4.33"), row
         assert row["source_url"].startswith("https://www.hamilton.ca/"), row
         assert row["verified"] in {"true", "false"}
+
+
+def test_every_cited_url_is_a_recorded_source():
+    sources = {r["url"] for r in hr._read_csv("hamilton", "sources.csv")}
+    cited = {r["source_url"] for r in hr._read_csv("hamilton", "adu_rules.csv")}
+    cited |= {r["source_url"] for r in hr._read_csv("hamilton", "zones.csv")}
+    assert cited <= sources
 
 
 def test_unverified_rules_are_flagged():
