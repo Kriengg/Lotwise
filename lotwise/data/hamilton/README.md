@@ -9,6 +9,8 @@ General Provisions (Section 4) and apply in every zone except Rural and Open Spa
 
 | File | Key | Purpose |
 | --- | --- | --- |
+| `sources.csv` | `document` | URL, consolidation date and SHA-256 of every cited document |
+| `bylaw/` | | Stored Section 4 PDF and its s. 4.33 text/JSON extract (`quote_bylaw` reads it) |
 | `zones.csv` | `zone` | Zone name, section, category, and whether Lotwise handles it |
 | `adu_rules.csv` | `key` | One numeric rule per row, with clause, amending by-laws and source URL |
 
@@ -26,8 +28,7 @@ the Dec 16 2026 Section 4 consolidation (downloaded and extracted with `pdftotex
 values match. Rows stay `verified=false` until a person signs them off against the PDF;
 flip the flag in a PR that names who checked it.
 
-To refresh: download the new PDF from the City page, compare 4.33 to 4.33.2, update
-`source_url`, `amending_bylaws` and `sources.csv`, and run `LOTWISE_LIVE_TESTS=1 pytest tests/live`.
+To refresh, follow [docs/SOP-bylaw-updates.md](../../../docs/SOP-bylaw-updates.md).
 
 Known gaps:
 - Semi-detached and townhouse rules. By-law 26-179 (Oct 7 2026) now allows up to two ADUs

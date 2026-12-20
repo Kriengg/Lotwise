@@ -11,7 +11,7 @@ from google.adk.agents import LlmAgent
 from google.adk.workflow import Workflow
 
 from lotwise.config import MODEL
-from lotwise.tools import hamilton_rules, parcels, report
+from lotwise.tools import bylaw_text, hamilton_rules, parcels, report
 
 zoning_agent = LlmAgent(
     name="zoning",
@@ -64,10 +64,12 @@ report_agent = LlmAgent(
     instruction=(
         "Zoning: {zoning?}\nSite: {site?}\nMoney: {money?}\n\n"
         "Write a short feasibility summary for the homeowner with sections: Zoning fit, "
-        "Site checks, Money, Next steps. Use only facts from the inputs above. Call "
-        "get_disclaimer and end the report with its text verbatim."
+        "Site checks, Money, Next steps. Use only facts from the inputs above. For each suite "
+        "result that is fail or needs_review, call quote_bylaw with the clause it cites and "
+        "quote the relevant sentence exactly, with its clause number. Never invent by-law "
+        "wording. Call get_disclaimer and end the report with its text verbatim."
     ),
-    tools=[report.get_disclaimer],
+    tools=[bylaw_text.quote_bylaw, report.get_disclaimer],
     output_key="report",
 )
 

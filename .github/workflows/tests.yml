@@ -10,5 +10,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - run: sudo apt-get install -y poppler-utils  # pdftotext, for the by-law extract check
       - run: pip install -r requirements-dev.txt
       - run: pytest -q  # deterministic, no Gemini key needed
