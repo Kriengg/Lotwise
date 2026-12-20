@@ -117,6 +117,12 @@ the zone from state (not from the model) and merges only the lot facts the homeo
 A missing fact gives `needs_review` with the list of what to ask, never a guess. Any
 site-specific exception or holding provision on the zone gives `needs_review`.
 
+Checked live on Dec 20 2026 (`LOTWISE_LIVE_TESTS=1 pytest tests/live`). Address fields store
+full words ("Street", "West"), so the parser expands "St W". A community after a comma
+("..., Dundas") narrows the match. Legacy parent by-laws come back as text such as
+"3581-86 Dundas" or "6593 Former Hamilton". The footprint estimate is the building that
+contains the address point, else the one with the nearest centre within 20 m.
+
 Attribution, shown with every live result: "Contains public sector Data made available under
 the City of Hamilton's Open Data Licence." Check the licence terms before commercial launch.
 
@@ -138,5 +144,5 @@ Gemini. On the free tier, use only public addresses or your own, never a client'
 ## Next (Phase 1)
 
 1. Sign off each row of `data/hamilton/adu_rules.csv` against the by-law PDF.
-2. Live smoke test of the open-data lookup on a few public addresses.
+2. Add R1a and the other low-density 05-200 zones to `zones.csv` once each section is checked.
 3. Build a 20-address `adk eval` set.

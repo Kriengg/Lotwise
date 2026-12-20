@@ -2,7 +2,7 @@
 
 Source is chosen by LOTWISE_PARCEL_SOURCE:
 - "synthetic" (default): data/synthetic/parcels.csv, fully offline, every lot fact filled.
-- "hamilton_open_data": live City of Hamilton layers. Gives zone, parent by-law, exceptions,
+- "hamilton_open_data": live City of Hamilton layers (checked live Dec 20 2026). Gives zone, parent by-law, exceptions,
   holdings and a building-footprint estimate. Lot area, width and yards are NOT public
   (the assessment-parcel layer needs a token), so the homeowner supplies them.
 
@@ -77,8 +77,8 @@ def _lookup_hamilton(address: str, fetch: hod.Fetch) -> dict:
             "candidates": sorted({z["ZONING_CODE"] for z in zones}),
         }
     z = zones[0]
-    buildings = hod.buildings_near(pt["x"], pt["y"], fetch=fetch)
-    footprint = round(buildings[0]["Shape__Area"], 1) if buildings else None
+    building = hod.main_building(pt["x"], pt["y"], fetch=fetch)
+    footprint = round(building["Shape__Area"], 1) if building else None
     parcel: dict[str, Any] = {
         "parcel_id": f"HAM-{pt['NUMBER_COMPLETE']}-{pt['FULL_STREET_NAME']}".replace(" ", "_"),
         "address": f"{pt['NUMBER_COMPLETE']} {pt['FULL_STREET_NAME']}, {pt.get('COMMUNITY') or 'Hamilton'}",
