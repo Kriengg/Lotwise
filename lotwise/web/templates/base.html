@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>{% block title %}Lotwise{% endblock %}</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <script src="/static/app.js" defer></script>
+</head>
+<body>
+  {% if test_mode %}
+  <div class="test-banner" role="note">
+    <strong>Test mode.</strong>
+    {% if parcel_source == "synthetic" %}
+      Using fictional test parcels.
+    {% else %}
+      Live City of Hamilton data.
+    {% endif %}
+    Use only fictional, public or your own addresses. Do not enter a client's or homeowner's details.
+    {% if narrative_enabled %}AI summaries are sent to Google's free Gemini tier, which may use them to improve its models.{% endif %}
+  </div>
+  {% endif %}
+  <header class="site-header">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true"></span>Lotwise</a>
+    <span class="brand-tag">Secondary suite feasibility · Hamilton pilot</span>
+  </header>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <footer class="site-footer">
+    <p>Lotwise gives general information only. It is not legal, planning, engineering or financial advice.</p>
+  </footer>
+</body>
+</html>

@@ -51,6 +51,8 @@ lotwise/                  # the ADK app; `adk web` lists it as "lotwise"
   data/synthetic/         # fake parcels for free-tier testing
   .env.example            # LOCAL settings template
   .env.prod.example       # PROD (Phase 4) settings, reference only
+  tools/permits.py        # Hamilton ADU permit checklist (data/hamilton/permit_checklist.csv)
+  web/                    # homeowner web front end (FastAPI + Jinja), see "Web front end"
 tests/                    # pytest, no Gemini key needed
 ```
 
@@ -103,6 +105,38 @@ macOS/Linux: same steps with `python3 -m venv .venv`, `source .venv/bin/activate
 
 These are fictional. On the free Gemini tier, prompts may be used by Google to improve
 its models, so never enter a real homeowner's address or personal data.
+
+## Web front end (Phase 3)
+
+A simple homeowner site: an address and lot-facts form, then the feasibility report on one
+printable page (zoning fit, site checks, cost and rent ranges, payback, financing programs,
+the Hamilton permit checklist, the by-law text behind each fail, numbered sources and the
+disclaimer). **Print or save as PDF** in the report uses the browser's print-to-PDF.
+
+```powershell
+pip install -r requirements-dev.txt          # adds jinja2; FastAPI and uvicorn come with ADK
+uvicorn lotwise.web.app:app --env-file lotwise/.env --port 8080 --reload
+# open http://127.0.0.1:8080  (adk web can keep running on 8000)
+```
+
+| Setting in `lotwise/.env` | Effect |
+| --- | --- |
+| `LOTWISE_PARCEL_SOURCE=synthetic` | Fictional test parcels (default); the address box suggests them |
+| `LOTWISE_PARCEL_SOURCE=hamilton_open_data` | Live City zone lookup; the homeowner types lot sizes |
+| `LOTWISE_WEB_NARRATIVE=1` | Adds an optional "AI summary" tick box that runs the 4 ADK agents on Gemini |
+| `LOTWISE_ENV=prod` | Hides the test-mode banner (only for a reviewed production deployment) |
+
+How it works: the report is built by `lotwise/web/report.py`, which calls the same pure
+functions as the agents' tools (`assess_parcel`, `site_checks`, `suite_economics`,
+`financing_options`, `permit_checklist`, `quote_bylaw`). No LLM decides or writes any
+verdict or number, so the report is reproducible, free to run and testable offline. Gemini is
+optional and only adds prose above the tables.
+
+Privacy: the app keeps no database, cookies or logs of what is typed; pages are sent
+`Cache-Control: no-store` with a strict Content-Security-Policy. The form asks for no name,
+email, phone, income or mortgage figures. In test mode a banner says to use only fictional,
+public or your own addresses. The permit checklist is transcribed from the City's ADU page
+and ADU Requirement Checklist (`data/hamilton/permit_checklist.csv`, `verified=false`).
 
 ## By-law text and keeping it current
 

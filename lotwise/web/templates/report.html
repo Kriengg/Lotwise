@@ -1,0 +1,208 @@
+{% extends "base.html" %}
+{% block title %}Lotwise report · {{ r.address }}{% endblock %}
+
+{% macro refs(ns) -%}
+  {%- for n in ns %}<a class="ref" href="#src-{{ n }}">[{{ n }}]</a>{% endfor -%}
+{%- endmacro %}
+
+{% macro badge(status) -%}
+  {%- set tone = {"pass": "pass", "estimated": "pass", "likely_eligible": "pass", "fail": "fail",
+                  "needs_review": "review", "check_with_city": "review", "needs_input": "input",
+                  "skipped": "muted"}.get(status, "muted") -%}
+  <span class="badge {{ tone }}">{{ status | replace("_", " ") }}</span>
+{%- endmacro %}
+
+{% block content %}
+<div class="report-actions no-print">
+  <button type="button" class="primary" data-action="print">Print or save as PDF</button>
+  <form method="post" action="/edit" class="inline">
+    {% for k, v in values.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <button type="submit">Change answers</button>
+  </form>
+  <a class="button" href="/">New check</a>
+</div>
+
+<article class="report">
+  <header class="report-head">
+    <p class="eyebrow">Lotwise feasibility report{% if test_mode %} · <span class="test-word">TEST MODE, NOT FOR CLIENT USE</span>{% endif %}</p>
+    <h1>{{ r.address }}</h1>
+    <p class="meta">Generated {{ r.generated }} · Zone {{ r.parcel.zone or "unknown" }} · By-law {{ r.parcel.bylaw or "unknown" }}
+      · Parcel data: {{ r.parcel.source }}</p>
+    <p class="notice"><strong>Information only.</strong> {{ r.disclaimer }}</p>
+  </header>
+
+  <section class="summary" aria-labelledby="summary-h">
+    <h2 id="summary-h">Summary</h2>
+    <div class="cards">
+      {% for s in r.suites %}
+      <div class="card tone-{{ s.headline.tone }}">
+        <h3>{{ s.name }}</h3>
+        <p class="verdict">{{ s.headline.text }}</p>
+        {% set e = s.economics %}
+        {% if e.status == "estimated" %}
+        <p>Build cost {{ e.build_cost.low | cad }} to {{ e.build_cost.high | cad }}
+           · Rent {{ e.rent.monthly_low | cad }} to {{ e.rent.monthly_high | cad }}/month
+           · Simple payback {{ e.simple_payback.optimistic.years }} to {{ e.simple_payback.conservative.years }} years</p>
+        {% elif e.status == "needs_input" %}
+        <p>Choose a bedroom count to see costs, rent and payback.</p>
+        {% endif %}
+        {% if s.missing_facts %}<p>To finish this check, add: {{ s.missing_facts | join(", ") }}.</p>{% endif %}
+      </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  {% if summary %}
+  <section class="ai-summary" aria-labelledby="ai-h">
+    <h2 id="ai-h">Plain-language summary <span class="optional">written by AI from the results below</span></h2>
+    {% if summary.text %}
+    <div class="ai-text">{{ summary.text }}</div>
+    <p class="hint">The tables in this report are the source of truth. If this summary disagrees with them, trust the tables.</p>
+    {% else %}
+    <p class="hint">{{ summary.error }}</p>
+    {% endif %}
+  </section>
+  {% endif %}
+
+  <section aria-labelledby="prop-h">
+    <h2 id="prop-h">Property facts used</h2>
+    <table class="facts">
+      <thead><tr><th>Fact</th><th>Value</th><th>From</th></tr></thead>
+      <tbody>
+      {% for f in r.parcel.facts %}
+        <tr><td>{{ f.label }}</td><td>{{ f.value | num }}</td><td>{{ f.from }}</td></tr>
+      {% endfor %}
+      {% if r.parcel.building_footprint_estimate_m2 %}
+        <tr><td>House footprint seen from the air (estimate)</td><td>{{ r.parcel.building_footprint_estimate_m2 }} m²</td><td>City Buildings layer</td></tr>
+      {% endif %}
+      </tbody>
+    </table>
+    {% if r.parcel.attribution %}<p class="attribution">{{ r.parcel.attribution }}</p>{% endif %}
+  </section>
+
+  {% for s in r.suites %}
+  <section class="suite" aria-labelledby="suite-{{ s.suite_type }}">
+    <h2 id="suite-{{ s.suite_type }}">{{ s.name }}</h2>
+
+    <h3>Zoning {{ badge(s.zoning.status) }}</h3>
+    <ul>{% for reason in s.zoning.reasons %}<li>{{ reason }}</li>{% endfor %}</ul>
+    {% if s.zoning.envelope %}
+    {% set env = s.zoning.envelope %}
+    <table class="kv">
+      <tr><th>Largest footprint allowed</th><td>{{ env.max_footprint_m2 }} m² (limited by {{ env.limited_by }})</td></tr>
+      <tr><th>Largest floor area allowed</th><td>{{ env.max_gfa_m2 | num }} m²</td></tr>
+      <tr><th>Maximum height</th><td>{{ env.max_height_m | num }} m</td></tr>
+      <tr><th>Location</th><td>{{ env.location }}</td></tr>
+    </table>
+    {% endif %}
+    {% if s.zoning.clause %}
+    <p class="cite">By-law {{ s.zoning.bylaw }}, s. {{ s.zoning.clause }}{% if s.zoning.amending_bylaws %} (as amended by {{ s.zoning.amending_bylaws }}){% endif %} {{ refs(s.zoning.cite) }}
+      {% if not s.zoning.rule_verified %}<span class="unverified">rule values not yet checked by a person</span>{% endif %}</p>
+    {% endif %}
+
+    {% if s.quotes %}
+    <details class="quotes" open>
+      <summary>What the by-law says</summary>
+      {% for q in s.quotes %}
+      <blockquote><p>{{ q.text }}</p><footer>By-law 05-200, s. {{ q.clause }} ({{ q.title }}){% if q.amended_by %}, amended by {{ q.amended_by | join(', ') if q.amended_by is not string else q.amended_by }}{% endif %}</footer></blockquote>
+      {% endfor %}
+    </details>
+    {% endif %}
+
+    {% if s.site and s.site.checks %}
+    <h3>Site checks {{ badge(s.site.status) }}</h3>
+    <table>
+      <thead><tr><th>Check</th><th>Result</th><th>Detail</th></tr></thead>
+      <tbody>
+      {% for c in s.site.checks %}
+        <tr><td>{{ c.check | capitalize }}</td><td>{{ badge(c.status) }}</td><td>{{ c.detail }} {{ refs(c.cite or []) }}</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <h4>For your designer or contractor to confirm</h4>
+    <ul>{% for f in s.site.flags_for_professional %}<li>{{ f }}</li>{% endfor %}</ul>
+    {% endif %}
+
+    {% set e = s.economics %}
+    <h3>Money {{ badge(e.status) }}</h3>
+    {% if e.status == "estimated" %}
+    <table class="kv">
+      <tr><th>Build cost range</th><td>{{ e.build_cost.low | cad }} to {{ e.build_cost.high | cad }}, median {{ e.build_cost.mid | cad }}
+        ({{ e.build_cost.basis }}; {{ e.build_cost.sample_size }} permits{% if e.build_cost.small_sample %}, small sample{% endif %}) {{ refs(e.build_cost.cite) }}</td></tr>
+      <tr><th>Monthly rent range</th><td>{{ e.rent.monthly_low | cad }} to {{ e.rent.monthly_high | cad }} ({{ e.rent.bedrooms }} bedroom, {{ e.rent.geography }}; vacancy {{ e.rent.vacancy_pct }}%) {{ refs(e.rent.cite) }}</td></tr>
+    </table>
+    <table>
+      <thead><tr><th>Scenario</th><th>Cost</th><th>Rent / month</th><th>Simple payback</th><th>With Hamilton ADU grant, if approved</th></tr></thead>
+      <tbody>
+      {% for name in ["optimistic", "central", "conservative"] %}
+        {% set p = e.simple_payback[name] %}
+        <tr><td>{{ name | capitalize }}</td><td>{{ p.cost | cad }}</td><td>{{ p.monthly_rent | cad }}</td><td>{{ p.years }} years</td>
+            <td>{{ p.years_with_hamilton_grant }} years (grant up to {{ p.hamilton_grant_if_approved | cad }})</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="hint">Payback = {{ e.payback_method }}</p>
+    <p class="hint">Costs exclude: {{ e.build_cost.excludes | join("; ") }}.</p>
+    {% for n in e.notes + e.rent.notes %}<p class="hint">{{ n }}</p>{% endfor %}
+    {% else %}
+    <p>{{ e.reason }}</p>
+    {% endif %}
+
+    {% if s.permits %}
+    <h3>Permit checklist</h3>
+    {% for stage in s.permits.stages %}
+    <h4>{{ stage.stage }}</h4>
+    <ul class="checklist">
+      {% for item in stage["items"] %}
+      <li><span class="box" aria-hidden="true"></span><strong>{{ item.item }}</strong>{% if item.required == "if_applicable" %} <em>(if it applies)</em>{% endif %}.
+        {{ item.detail }} {{ refs(item.cite) }}</li>
+      {% endfor %}
+    </ul>
+    {% endfor %}
+    <p class="hint">{{ s.permits.caveat }}</p>
+    {% endif %}
+  </section>
+  {% endfor %}
+
+  <section aria-labelledby="fin-h">
+    <h2 id="fin-h">Financing programs</h2>
+    {% for p in r.financing.programs %}
+    <div class="program">
+      <h3>{{ p.name }} {{ badge(p.status) }}</h3>
+      <p>{{ p.summary }} {{ refs(p.cite) }}</p>
+      {% if p.checks %}<ul>{% for c in p.checks %}<li>{{ c }}</li>{% endfor %}</ul>{% endif %}
+    </div>
+    {% endfor %}
+    {% if r.financing.not_offered %}
+    <h3>Not available</h3>
+    <ul>{% for p in r.financing.not_offered %}<li><strong>{{ p.name }}</strong>: {{ p.why_not }} {{ refs(p.cite) }}</li>{% endfor %}</ul>
+    {% endif %}
+    <p class="hint">{{ r.financing.caveat }}</p>
+  </section>
+
+  <section aria-labelledby="nc-h">
+    <h2 id="nc-h">What this report does not check</h2>
+    <ul>{% for n in r.not_checked %}<li>{{ n }}</li>{% endfor %}</ul>
+    {% for c in r.caveats %}<p class="hint">{{ c }}</p>{% endfor %}
+  </section>
+
+  <section aria-labelledby="src-h" class="sources">
+    <h2 id="src-h">Sources</h2>
+    <ol>
+      {% for s in r.sources %}
+      <li id="src-{{ s.n }}">{{ s.label }}. <a href="{{ s.url }}" rel="noopener noreferrer">{{ s.url }}</a></li>
+      {% endfor %}
+    </ol>
+    <p class="hint">Zoning rules from By-law 05-200, {{ r.bylaw_consolidation }} consolidation. Retrieved 2026-12-20 unless stated.</p>
+  </section>
+
+  <section class="disclaimer" aria-labelledby="disc-h">
+    <h2 id="disc-h">Important</h2>
+    <p>{{ r.disclaimer }}</p>
+    <p>A professional review is required before you rely on any part of this report. Lotwise does not
+       design, approve or certify buildings, and the City of Hamilton makes every zoning and permit decision.</p>
+    {% if r.parcel.attribution %}<p>{{ r.parcel.attribution }}</p>{% endif %}
+  </section>
+</article>
+
+{% endblock %}

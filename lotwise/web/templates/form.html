@@ -1,0 +1,120 @@
+{% extends "base.html" %}
+{% block title %}Can I add a suite? · Lotwise{% endblock %}
+
+{% macro number(name, label, hint="", step="0.1") -%}
+  <div class="field{% if errors.get(name) %} has-error{% endif %}">
+    <label for="{{ name }}">{{ label }}</label>
+    <input id="{{ name }}" name="{{ name }}" type="number" inputmode="decimal" min="0" step="{{ step }}"
+           value="{{ values.get(name, '') }}"{% if errors.get(name) %} aria-invalid="true" aria-describedby="{{ name }}-err"{% endif %}>
+    {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+    {% if errors.get(name) %}<p class="error" id="{{ name }}-err">{{ errors[name] }}</p>{% endif %}
+  </div>
+{%- endmacro %}
+
+{% macro choice(name, label, options, hint="") -%}
+  <div class="field{% if errors.get(name) %} has-error{% endif %}">
+    <label for="{{ name }}">{{ label }}</label>
+    <select id="{{ name }}" name="{{ name }}">
+      <option value="">Not sure / skip</option>
+      {% for value, text in options %}
+      <option value="{{ value }}"{% if values.get(name) == value %} selected{% endif %}>{{ text }}</option>
+      {% endfor %}
+    </select>
+    {% if hint %}<p class="hint">{{ hint }}</p>{% endif %}
+    {% if errors.get(name) %}<p class="error">{{ errors[name] }}</p>{% endif %}
+  </div>
+{%- endmacro %}
+
+{% set yes_no = [("yes", "Yes"), ("no", "No")] %}
+
+{% block content %}
+<section class="intro">
+  <h1>Can I add a rental suite, and is it worth it?</h1>
+  <p>Enter a Hamilton address and whatever you know about the lot. Lotwise checks the City's zoning
+     by-law, basic site rules, typical costs and rents, financing programs and the permit steps.
+     Leave anything blank that you don't know; the report tells you what to find out.</p>
+</section>
+
+{% if lookup %}
+<div class="alert" role="alert">
+  <strong>{% if lookup.status == "ambiguous" %}More than one match.{% else %}We couldn't use that address.{% endif %}</strong>
+  {{ lookup.message }}
+  {% if lookup.candidates %}
+  <ul>{% for c in lookup.candidates %}<li>{{ c }}</li>{% endfor %}</ul>
+  {% endif %}
+</div>
+{% endif %}
+{% if errors %}
+<div class="alert" role="alert"><strong>Please fix the highlighted fields.</strong></div>
+{% endif %}
+
+<form method="post" action="/report" class="check-form" novalidate>
+  <fieldset>
+    <legend>1. The property</legend>
+    <div class="field wide{% if errors.get('address') %} has-error{% endif %}">
+      <label for="address">Street address in Hamilton</label>
+      <input id="address" name="address" type="text" maxlength="120" autocomplete="off" required
+             placeholder="{{ synthetic[0] if synthetic else '71 Main Street West' }}"
+             value="{{ values.get('address', '') }}"{% if synthetic %} list="synthetic-addresses"{% endif %}>
+      {% if synthetic %}
+      <datalist id="synthetic-addresses">{% for a in synthetic %}<option value="{{ a }}">{% endfor %}</datalist>
+      <p class="hint">Test mode uses {{ synthetic | length }} fictional parcels: click the box or start typing (for example "101 Example") to pick one. Their lot facts are filled in; anything you enter below replaces them.</p>
+      {% else %}
+      <p class="hint">Your address is sent to the City of Hamilton's open-data map to find the zone. Lot sizes are not public, so please add them below.</p>
+      {% endif %}
+      {% if errors.get('address') %}<p class="error">{{ errors['address'] }}</p>{% endif %}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>2. House and lot <span class="optional">needed for a garden or laneway suite</span></legend>
+    <div class="grid">
+      {{ choice("dwelling_type", "Type of house", [("single_detached", "Single detached"), ("semi_detached", "Semi-detached"), ("townhouse", "Townhouse"), ("duplex", "Duplex"), ("triplex", "Triplex")]) }}
+      {{ number("existing_units", "Units on the lot today", "Count the main house as 1.", "1") }}
+      {{ number("lot_area_m2", "Lot area (m²)", "From your survey or MPAC. 1 ft² = 0.0929 m².") }}
+      {{ number("lot_width_m", "Lot width at the street (m)") }}
+      {{ number("principal_gfa_m2", "House floor area, all storeys (m²)") }}
+      {{ number("principal_ground_floor_m2", "House ground-floor footprint (m²)") }}
+      {{ number("existing_coverage_m2", "Footprint of all buildings today (m²)", "House plus garage and sheds.") }}
+      {{ number("rear_yard_depth_m", "Rear yard depth (m)", "From the back wall of the house to the rear lot line.") }}
+      {{ number("min_side_yard_m", "Narrower side yard (m)") }}
+      {{ choice("has_lane", "Does the lot back onto a public lane?", yes_no) }}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>3. Site <span class="optional">optional</span></legend>
+    <div class="grid">
+      {{ choice("municipal_water_sewer", "On City water and sewer?", yes_no) }}
+      {{ choice("suite_location", "Where would an in-house suite go?", [("basement", "Basement"), ("above_grade", "Above grade")]) }}
+      {{ number("basement_ceiling_height_m", "Basement ceiling height (m)", "Finished height.", "0.01") }}
+      {{ number("basement_clear_under_beams_m", "Lowest clearance under beams or ducts (m)", "", "0.01") }}
+      {{ number("egress_window_area_m2", "Smallest bedroom window, openable area (m²)", "", "0.01") }}
+      {{ number("egress_window_min_dimension_m", "That window's narrowest openable side (m)", "", "0.01") }}
+      {{ number("path_to_suite_entrance_m", "Walk from the street to a garden suite door (m)", "Along the side-yard path.") }}
+    </div>
+  </fieldset>
+
+  <fieldset>
+    <legend>4. Money <span class="optional">optional</span></legend>
+    <div class="grid">
+      {{ choice("bedrooms", "Bedrooms in the suite", [("studio", "Studio"), ("1", "1 bedroom"), ("2", "2 bedrooms"), ("3", "3 bedrooms")], "Needed for the rent and payback estimate.") }}
+      {{ number("planned_gfa_m2", "Planned garden suite size (m²)", "Leave blank to use the largest one-storey size zoning allows.") }}
+      {{ choice("owner_occupied", "Will you or a relative live in one unit rent-free?", yes_no, "Needed for the CMHC insured refinance.") }}
+    </div>
+    <p class="hint">We never ask for your name, email, income or mortgage details.</p>
+  </fieldset>
+
+  {% if narrative_enabled %}
+  <fieldset>
+    <legend>5. AI summary <span class="optional">optional, slower</span></legend>
+    <label class="check"><input type="checkbox" name="ai_summary" value="yes">
+      Add a plain-language summary written by Gemini (takes up to a few minutes; your answers go to Google's free tier).</label>
+  </fieldset>
+  {% endif %}
+
+  <div class="actions">
+    <button type="submit" class="primary">Check my property</button>
+  </div>
+</form>
+{% endblock %}
