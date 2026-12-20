@@ -1,3 +1,5 @@
 google-adk==2.17.1
 # Web front end (lotwise/web). FastAPI, uvicorn and python-multipart come with google-adk.
 jinja2==3.1.6
+# Branded PDF report (lotwise/web/pdf.py): pure-Python wheel, needs only Pillow (has Windows wheels)
+reportlab==5.1.3

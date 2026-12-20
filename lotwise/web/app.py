@@ -6,7 +6,7 @@ then open http://127.0.0.1:8080 . See README "Web front end".
 
 Stateless by design: the form posts, the server builds the report and returns HTML. Nothing
 the homeowner types is stored or logged by this app (uvicorn's access log shows only the
-path). The report page is the printable report: the browser's "Save as PDF" makes the PDF.
+path). POST /report.pdf returns the branded PDF (lotwise/web/pdf.py) for the same answers.
 """
 
 from __future__ import annotations
@@ -16,13 +16,14 @@ from pathlib import Path
 from typing import Any, Optional
 
 from fastapi import FastAPI, Request
-from fastapi.responses import HTMLResponse, PlainTextResponse
+from fastapi.responses import HTMLResponse, PlainTextResponse, Response
 from fastapi.staticfiles import StaticFiles
 from fastapi.templating import Jinja2Templates
 
 from lotwise.config import data_dir, parcel_source
 from lotwise.tools._data import read_csv
 from lotwise.web import narrative
+from lotwise.web.pdf import render_pdf, report_id
 from lotwise.web.report import ReportRequest, build_report
 
 HERE = Path(__file__).resolve().parent
@@ -175,6 +176,22 @@ def create_app() -> FastAPI:
         if raw.get("ai_summary") == "yes" and narrative.enabled():
             summary = await narrative.summarize(req)
         return page(request, "report.html", r=result, summary=summary, values=form_values(req))
+
+    @app.post("/report.pdf")
+    async def report_pdf(request: Request) -> Response:
+        """Same answers as /report, returned as the branded PDF (no AI summary: the paid
+        report stays deterministic)."""
+        raw = dict(await request.form())
+        req, errors = parse_form(raw)
+        if errors:
+            return form_page(request, form_values(req, raw), errors, status=422)
+        result = build_report(req)
+        if result["status"] != "ok":
+            return form_page(request, form_values(req, raw), {}, status=422, lookup=result)
+        pdf = render_pdf(result, test_mode=test_mode())
+        return Response(pdf, media_type="application/pdf", headers={
+            "Content-Disposition": f'attachment; filename="lotwise-report-{report_id(result)}.pdf"',
+        })
 
     @app.get("/healthz", response_class=PlainTextResponse)
     async def healthz() -> str:

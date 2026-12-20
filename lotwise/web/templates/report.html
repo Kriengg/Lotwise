@@ -14,11 +14,15 @@
 
 {% block content %}
 <div class="report-actions no-print">
-  <button type="button" class="primary" data-action="print">Print or save as PDF</button>
+  <form method="post" action="/report.pdf" class="inline">
+    {% for k, v in values.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
+    <button type="submit" class="primary">Download PDF report</button>
+  </form>
   <form method="post" action="/edit" class="inline">
     {% for k, v in values.items() %}<input type="hidden" name="{{ k }}" value="{{ v }}">{% endfor %}
     <button type="submit">Change answers</button>
   </form>
+  <button type="button" data-action="print">Print this page</button>
   <a class="button" href="/">New check</a>
 </div>
 
