@@ -1,95 +1,126 @@
 # Lotwise
 
-Agentic feasibility check for Ontario secondary suites (basement, garden, laneway).
-Pilot city: **Hamilton**. Built on Google Agent Development Kit (ADK) 2.17 and Gemini.
+Lotwise tells an Ontario homeowner whether they can add a secondary suite (basement, garden or
+laneway), what it may cost and earn, how to finance it and how to get the permit.
+Pilot city: **Hamilton** (Zoning By-law 05-200). Built on Google Agent Development Kit (ADK)
+2.17.1, Gemini and Python 3.11.
 
 > **Information only.** Lotwise is not legal, planning, engineering or financial advice.
 > Every report must be reviewed by a qualified professional and confirmed with the City.
 
-**Status (Phase 1a):** the zoning step uses real By-law 05-200 s. 4.33 rules, each row
-citing its clause and source, but no row has been signed off by a person yet
-(`verified=false`). Parcel lookup (Phase 1b) can use live City of Hamilton open data for the
-zone and by-law; lot dimensions still come from the homeowner. Only By-law 05-200 is in scope.
-Do not show results to a real homeowner yet.
+![Sample Lotwise web report for a fictional address](docs/images/web-report-summary.png)
 
-## How it works
+*Sample report for **101 Example Crescent**, a fictional test parcel. No real home is shown.*
+
+## Status (Dec 20 2026)
+
+| Phase | What | State |
+| --- | --- | --- |
+| 0 | ADK scaffold, 4-step agent pipeline | Done |
+| 1 | Zoning: real By-law 05-200 s. 4.33 rules, live City parcel lookup, R1/R1a/R2, 20-case regression set | Done (PRs 1-5) |
+| 2 | Site feasibility, costs, rents, payback, financing programs; branded PDF report | Done (PRs 6, 8) |
+| 3 | Homeowner web front end; test with 10 homeowners; sign 3 designer or builder partners | Code done (PR 7). Homeowner tests and partners not started |
+| 4 | Deploy to Cloud Run (Firestore sessions, Cloud Storage, Secret Manager) | Not started |
+
+**Not ready for real homeowners yet.** No data row has been signed off by a person
+(`verified=false` everywhere), so every page and PDF shows a test-mode stamp. See
+[Open sign-offs](#open-sign-offs).
+
+## Two apps, one codebase
+
+| | `adk web` | `uvicorn lotwise.web.app:app` |
+| --- | --- | --- |
+| What it is | Google's developer console for the agents | The homeowner-facing product |
+| Who it's for | You, for debugging agent behaviour and evals | Homeowners and testers |
+| Shows | Chat, traces, tool calls, the agent graph | Form, report, PDF download |
+| Uses Gemini | Yes, every step | No. The report calls the deterministic tools directly. Optional AI summary only |
+| URL | http://localhost:8000 | http://127.0.0.1:8080 |
+
+Both are FastAPI apps served by uvicorn; `adk web` wraps its own dev UI around the agents.
+In Spring terms, `adk web` is Actuator plus a test console and `lotwise/web` is the controller layer.
+They can run side by side.
 
 ```mermaid
 flowchart LR
-  U[Homeowner address] --> Z[1 zoning]
-  Z -->|state.zoning| F[2 feasibility]
-  F -->|state.site| M[3 money]
-  M -->|state.money| R[4 report]
-  Z -. tools .-> T[(hamilton_rules.py + CSV tables)]
-  R -. tool .-> D[(fixed disclaimer)]
+  subgraph Product["lotwise/web (homeowner app)"]
+    W[Form] --> B[report.build_report]
+    B --> H[HTML report]
+    B --> P[pdf.render_pdf]
+  end
+  subgraph Agents["lotwise/agent.py (adk web, adk eval)"]
+    Z[1 zoning] --> F[2 feasibility] --> M[3 money] --> R[4 report]
+  end
+  B --> T[(Deterministic tools + CSV tables)]
+  Z & F & M & R -. tool calls .-> T
+  W -. optional AI summary .-> Agents
 ```
 
-| Step | Agent | Tools (deterministic Python) | Writes state key | Phase 0 |
-| --- | --- | --- | --- | --- |
-| 1 | `zoning` | `lookup_parcel` (synthetic or Hamilton open data), `assess_hamilton_suites` | `zoning` | Working, 05-200 s. 4.33 rules (unverified) |
-| 2 | `feasibility` | none yet | `site` | Placeholder, lists pending checks |
-| 3 | `money` | none yet | `money` | Placeholder, no figures |
-| 4 | `report` | `quote_bylaw`, `get_disclaimer` | `report` | Working; quotes the clause behind each fail or review |
+Business rules, numbers and verdicts live in code and data tables (`lotwise/tools`,
+`lotwise/data`). Gemini only picks tools and writes prose.
+
+| Step | Agent | Tools (deterministic Python) | Writes state key |
+| --- | --- | --- | --- |
+| 1 | `zoning` | `lookup_parcel`, `assess_hamilton_suites` | `zoning` |
+| 2 | `feasibility` | `check_site_feasibility` | `site` |
+| 3 | `money` | `estimate_suite_economics`, `list_financing_options` | `money` |
+| 4 | `report` | `quote_bylaw`, `get_disclaimer` | `report` |
 
 The root is an ADK `Workflow` with one linear chain (`START -> zoning -> feasibility -> money -> report`).
 ADK 2.17 deprecates `SequentialAgent` in favour of `Workflow`; the behaviour is the same.
-Gemini picks tools and writes prose; every rule and number comes from the tools.
 
-## Repo layout
+## Run it on Windows
 
-```
-lotwise/                  # the ADK app; `adk web` lists it as "lotwise"
-  agent.py                # root_agent (Workflow) and the 4 LlmAgents
-  config.py               # env-driven settings (model, data dir)
-  gis/hamilton_open_data.py # ArcGIS client: Addresses, Zoning By-law Boundary, Buildings
-  tools/parcels.py        # lookup_parcel -> session state["parcel"]
-  tools/hamilton_rules.py # assess_hamilton_suites (05-200 s. 4.33)
-  tools/bylaw_text.py     # quote_bylaw: verbatim s. 4.33 clause text for explanations
-  tools/report.py         # fixed disclaimer
-  data/hamilton/bylaw/    # stored Section 4 PDF + extracted s. 4.33 text (see SOP)
-  data/hamilton/          # 05-200 rule tables, one cited clause per row
-  data/synthetic/         # fake parcels for free-tier testing
-  .env.example            # LOCAL settings template
-  .env.prod.example       # PROD (Phase 4) settings, reference only
-  tools/permits.py        # Hamilton ADU permit checklist (data/hamilton/permit_checklist.csv)
-  web/                    # homeowner web front end (FastAPI + Jinja), see "Web front end"
-tests/                    # pytest, no Gemini key needed
-```
+Needs Python 3.11 (`py -3.11 --version`) and Git. Commands are for **cmd**; PowerShell
+differences are noted.
 
-## Run it on Windows (PowerShell)
-
-Needs Python 3.11+ (`py --version`) and Git.
-
-```powershell
-# 1. Clone anywhere you like
-git clone https://github.com/Kriengg/Lotwise C:\dev\Lotwise
+```bat
+:: 1. Clone (the repo folder ends up at C:\dev\Lotwise\Lotwise)
+mkdir C:\dev\Lotwise
 cd C:\dev\Lotwise
+git clone https://github.com/Kriengg/Lotwise
+cd Lotwise
 
-# 2. Virtual environment
-py -3.12 -m venv .venv
-.\.venv\Scripts\Activate.ps1
-# If scripts are blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
+:: 2. Virtual environment
+py -3.11 -m venv .venv
+.venv\Scripts\activate.bat
+::    PowerShell instead: .\.venv\Scripts\Activate.ps1
+::    (if blocked: Set-ExecutionPolicy -Scope CurrentUser RemoteSigned)
 
-# 3. Dependencies
+:: 3. Dependencies (ADK, jinja2, reportlab, pytest, pypdf; all pip wheels, nothing native)
 pip install -r requirements-dev.txt
 
-# 4. Your key (file is git-ignored; never commit it)
-Copy-Item lotwise\.env.example lotwise\.env
-notepad lotwise\.env      # paste your Google AI Studio key into GOOGLE_API_KEY
+:: 4. Settings and your key (lotwise\.env is git-ignored; never commit it)
+copy lotwise\.env.example lotwise\.env
+notepad lotwise\.env
 
-# 5. Tests (offline, no key used)
+:: 5. Tests (offline, no key used)
 pytest -q
 
-# 6. Dev UI at http://localhost:8000, pick "lotwise" top-left
+:: 6a. Homeowner app at http://127.0.0.1:8080
+uvicorn lotwise.web.app:app --env-file lotwise\.env --port 8080 --reload
+
+:: 6b. Agent dev console at http://localhost:8000 (pick "lotwise" top-left), in a second window
 adk web
 ```
 
-To keep chat sessions between restarts:
+To keep `adk web` chat sessions between restarts:
 `adk web --session_service_uri "sqlite+aiosqlite:///./sessions.db"`.
+macOS/Linux: `python3.11 -m venv .venv`, `source .venv/bin/activate`, `cp` and `/` paths.
 
-macOS/Linux: same steps with `python3 -m venv .venv`, `source .venv/bin/activate` and `cp`.
+### Gotchas we hit
 
-### Try these synthetic addresses
+| Symptom | Cause | Fix |
+| --- | --- | --- |
+| `Activate.ps1` does nothing or errors in cmd | `.ps1` is PowerShell only | In cmd use `.venv\Scripts\activate.bat` |
+| Gemini says the key is invalid although `.env` is right | An old `GOOGLE_API_KEY` set in Windows environment variables. `adk web` lets `.env` win, but `uvicorn --env-file` does **not** override variables already set | Check with `echo %GOOGLE_API_KEY%`. Clear it for the window with `set GOOGLE_API_KEY=`, or delete it under *System Properties > Environment Variables* and open a new window |
+| Unsure the key format is right | New Google AI Studio keys can start with `AQ.`; older ones start with `AIza` | Paste the key exactly as shown, no quotes |
+| Real addresses come back "No parcel matches" | Default parcel source is the fictional test set | Set `LOTWISE_PARCEL_SOURCE=hamilton_open_data` in `lotwise\.env`, then restart |
+| Port 8000 already in use | `adk web` and the homeowner app both default to 8000 | Run the homeowner app with `--port 8080` as above |
+
+### Try these fictional addresses
+
+With `LOTWISE_PARCEL_SOURCE=synthetic` (the default), the address box suggests these. Their
+lot facts are filled in; anything typed in the form replaces them.
 
 | Address | Expected zoning result |
 | --- | --- |
@@ -103,46 +134,45 @@ macOS/Linux: same steps with `python3 -m venv .venv`, `source .venv/bin/activate
 | 9 Sandbox Street | Site-specific exception 999, needs review |
 | 12 Mock Orange Way | R1a, garden suite passes, up to 56 m2 footprint |
 
-These are fictional. On the free Gemini tier, prompts may be used by Google to improve
-its models, so never enter a real homeowner's address or personal data.
+On the free Gemini tier, prompts may be used by Google to improve its models, so never enter
+a client's or homeowner's real address or personal data. Use fictional, public or your own.
 
-## Web front end (Phase 3)
+## Homeowner web app
 
-A simple homeowner site: an address and lot-facts form, then the feasibility report on one
-printable page (zoning fit, site checks, cost and rent ranges, payback, financing programs,
-the Hamilton permit checklist, the by-law text behind each fail, numbered sources and the
-disclaimer). **Download PDF report** returns a branded PDF built on the server
-(`lotwise/web/pdf.py`, ReportLab): a cover page with the Lotwise wordmark, address, date and
-report ID, then the full report with "Page x of y", the report ID and a short disclaimer in
-every footer. The report ID (`LW-<date>-<hash>`) is the same for the same answers on the same
-day. ReportLab is a pure-Python wheel plus Pillow, so no GTK or other native install is needed
-on Windows (WeasyPrint would need GTK). The PDF never includes the optional AI summary, so the
-paid report stays deterministic. **Print this page** still uses the browser.
+![Form filled in for a fictional address](docs/images/web-form.png)
 
-```powershell
-pip install -r requirements-dev.txt          # adds jinja2 + reportlab; FastAPI and uvicorn come with ADK
-uvicorn lotwise.web.app:app --env-file lotwise/.env --port 8080 --reload
-# open http://127.0.0.1:8080  (adk web can keep running on 8000)
-```
+The form asks for an address and, optionally, lot, site and money facts. Blank means "not
+stated": the report lists what to find out instead of guessing. The report shows, per suite
+type, the zoning verdict and envelope, the exact by-law text behind each fail, site checks,
+cost and rent ranges with payback scenarios, financing programs and the Hamilton permit
+checklist, then numbered sources and the disclaimer.
 
-| Setting in `lotwise/.env` | Effect |
+![Report detail: zoning envelope, site checks and money](docs/images/web-report-detail.png)
+
+**Download PDF report** returns a branded PDF built on the server (`lotwise/web/pdf.py`,
+ReportLab): a cover page with the Lotwise wordmark (placeholder), address, date and a report
+ID, then the full report with "Page x of y", the report ID and a short disclaimer in every
+footer. The report ID (`LW-<date>-<hash>`) is the same for the same answers on the same day.
+The PDF never includes the optional AI summary, so the paid report stays deterministic.
+
+<img src="docs/images/pdf-cover.png" alt="PDF report cover page for a fictional address" width="420">
+
+| Setting in `lotwise\.env` | Effect |
 | --- | --- |
-| `LOTWISE_PARCEL_SOURCE=synthetic` | Fictional test parcels (default); the address box suggests them |
+| `LOTWISE_PARCEL_SOURCE=synthetic` | Fictional test parcels (default) |
 | `LOTWISE_PARCEL_SOURCE=hamilton_open_data` | Live City zone lookup; the homeowner types lot sizes |
-| `LOTWISE_WEB_NARRATIVE=1` | Adds an optional "AI summary" tick box that runs the 4 ADK agents on Gemini |
-| `LOTWISE_ENV=prod` | Hides the test-mode banner (only for a reviewed production deployment) |
+| `LOTWISE_WEB_NARRATIVE=1` | Adds an "AI summary" tick box that runs the 4 ADK agents on Gemini (needs a key) |
+| `LOTWISE_ENV=prod` | Hides the test-mode banner and PDF stamp (only once data is signed off) |
 
-How it works: the report is built by `lotwise/web/report.py`, which calls the same pure
-functions as the agents' tools (`assess_parcel`, `site_checks`, `suite_economics`,
-`financing_options`, `permit_checklist`, `quote_bylaw`). No LLM decides or writes any
-verdict or number, so the report is reproducible, free to run and testable offline. Gemini is
-optional and only adds prose above the tables.
+Design notes: `lotwise/web/report.py` calls the same pure functions as the agents' tools
+(`assess_parcel`, `site_checks`, `suite_economics`, `financing_options`, `permit_checklist`,
+`quote_bylaw`), so the report is reproducible, free to run and tested offline. FastAPI,
+uvicorn and python-multipart come with ADK; the only extra runtime packages are `jinja2` and
+`reportlab` (a pure-Python wheel, so no GTK as WeasyPrint would need).
 
-Privacy: the app keeps no database, cookies or logs of what is typed; pages are sent
-`Cache-Control: no-store` with a strict Content-Security-Policy. The form asks for no name,
-email, phone, income or mortgage figures. In test mode a banner says to use only fictional,
-public or your own addresses. The permit checklist is transcribed from the City's ADU page
-and ADU Requirement Checklist (`data/hamilton/permit_checklist.csv`, `verified=false`).
+Privacy: no database, cookies or logs of what is typed; pages are sent `Cache-Control: no-store`
+with a strict Content-Security-Policy. The form asks for no name, email, phone, income or
+mortgage figures.
 
 ## By-law text and keeping it current
 
@@ -155,7 +185,7 @@ works offline. Revisit this when we cover many sections or cities.
 The update procedure (weekly GitHub Action, diff, re-verify, test, approve) is in
 [docs/SOP-bylaw-updates.md](docs/SOP-bylaw-updates.md).
 
-## Parcel data (Phase 1b)
+## Parcel data
 
 Set `LOTWISE_PARCEL_SOURCE=hamilton_open_data` in `lotwise/.env` to look up real addresses.
 
@@ -184,7 +214,7 @@ the City of Hamilton's Open Data Licence." The licence allows commercial use; se
 Privacy: the live lookup sends the address to the City's ArcGIS service, and the chat goes to
 Gemini. On the free tier, use only public addresses or your own, never a client's.
 
-## Regression set (Phase 1c)
+## Regression set and agent eval
 
 `tests/eval/cases.json` holds 20 cases with hand-worked expected results: 15 synthetic parcels
 and 5 public civic addresses from the City's live data. They run two ways.
@@ -194,19 +224,50 @@ and 5 public civic addresses from the City's live data. They run two ways.
 | Deterministic tools only | `pytest tests/eval` (add `LOTWISE_LIVE_TESTS=1` for the 5 live cases) | Nothing; network for live |
 | Full agent with Gemini | see below | Your AI Studio key |
 
-```powershell
+```bat
+:: Windows cmd (in PowerShell use $env:LOTWISE_PARCEL_SOURCE="synthetic" instead of set)
 pip install -r requirements-eval.txt
-python scripts/build_evalsets.py          # only after editing cases.json
-$env:LOTWISE_PARCEL_SOURCE="synthetic"
-adk eval lotwise tests/eval/hamilton_synthetic.evalset.json --config_file_path tests/eval/test_config.json
-$env:LOTWISE_PARCEL_SOURCE="hamilton_open_data"
-adk eval lotwise tests/eval/hamilton_live.evalset.json --config_file_path tests/eval/test_config.json
+:: rebuild the evalsets only after editing cases.json:
+python scripts\build_evalsets.py
+set LOTWISE_PARCEL_SOURCE=synthetic
+adk eval lotwise tests\eval\hamilton_synthetic.evalset.json --config_file_path tests\eval\test_config.json
+set LOTWISE_PARCEL_SOURCE=hamilton_open_data
+adk eval lotwise tests\eval\hamilton_live.evalset.json --config_file_path tests\eval\test_config.json
 ```
 
 The agent eval checks that Gemini calls `lookup_parcel`, `assess_hamilton_suites` and
 `get_disclaimer` in order, and passes the address and only the lot facts the homeowner stated.
 The verdicts themselves come from the tools, so the pytest run is what checks the rules.
 A full run uses about 20 to 60 Gemini calls on the free tier.
+
+## Repo layout
+
+```
+lotwise/                    # the ADK app; `adk web` lists it as "lotwise"
+  agent.py                  # root_agent (Workflow) and the 4 LlmAgents
+  config.py                 # env-driven settings (model, data dir, parcel source)
+  gis/hamilton_open_data.py # ArcGIS client: Addresses, Zoning By-law Boundary, Buildings
+  tools/parcels.py          # lookup_parcel -> session state["parcel"]
+  tools/hamilton_rules.py   # assess_hamilton_suites (05-200 s. 4.33)
+  tools/feasibility.py      # check_site_feasibility (servicing, fire access, basement minimums)
+  tools/money.py            # build cost, CMHC rents, payback, financing programs
+  tools/permits.py          # Hamilton ADU permit checklist
+  tools/bylaw_text.py       # quote_bylaw: verbatim s. 4.33 clause text
+  tools/report.py           # fixed disclaimer
+  web/app.py                # homeowner app: routes, form parsing, security headers
+  web/report.py             # builds the report dict from the tools (no LLM)
+  web/pdf.py                # branded PDF (ReportLab)
+  web/narrative.py          # optional Gemini summary via the ADK pipeline
+  web/templates, web/static # Jinja pages and CSS
+  data/hamilton/            # rule, cost, rent, program and permit tables, one cited source per row
+  data/hamilton/bylaw/      # stored Section 4 PDF + extracted s. 4.33 text (see SOP)
+  data/synthetic/           # fictional parcels for free-tier testing
+  .env.example              # LOCAL settings template
+  .env.prod.example         # PROD (Phase 4) settings, reference only
+scripts/                    # by-law sync, permit-cost builder, evalset builder
+tests/                      # pytest; tests/live needs LOTWISE_LIVE_TESTS=1 and network
+docs/                       # SOP, data licences, money and site data notes, README images
+```
 
 ## Configuration
 
@@ -217,12 +278,41 @@ A full run uses about 20 to 60 Gemini calls on the free tier.
 | `GOOGLE_GENAI_USE_ENTERPRISE` | not set | `True` |
 | `GOOGLE_CLOUD_PROJECT` / `_LOCATION` | not set | `lotwise-prod` / `northamerica-northeast2` |
 | `LOTWISE_MODEL` | `gemini-3.8-flash` | same |
+| `LOTWISE_ENV` | `local` | `prod` |
 | `LOTWISE_DATA_DIR` | defaults to `lotwise/data` | mounted bucket path |
 | `LOTWISE_PARCEL_SOURCE` | `synthetic` (or `hamilton_open_data`) | `hamilton_open_data` |
+| `LOTWISE_WEB_NARRATIVE` | `1` to offer the AI summary | off until reviewed |
 
-## Next (Phase 1)
+## Tests
 
-1. Sign off each row of `data/hamilton/adu_rules.csv` against the by-law PDF.
-2. Run the Gemini `adk eval` on your laptop and record the baseline score.
-3. Phase 2 (feasibility and money tools) is in place; data, sources and limits are in
-   [docs/money-and-site-data.md](docs/money-and-site-data.md). Sign off its rows too.
+| Command | What it covers | Needs |
+| --- | --- | --- |
+| `pytest -q` | Rules, tools, agent wiring, web app, PDF, 20 golden cases | Nothing (offline) |
+| `set LOTWISE_LIVE_TESTS=1` then `pytest tests\live` | City ArcGIS lookups, every cited link still live | Network |
+| `adk eval ...` (above) | Gemini picks the right tools with the right arguments | AI Studio key |
+
+GitHub Actions runs `pytest -q` on every push. A weekly `bylaw-watch` Action checks whether the
+City has published a new 05-200 consolidation (see the SOP).
+
+## Open sign-offs
+
+Every data row starts as `verified=false` until a person checks it against its source.
+
+| What | File | Rows | Owner |
+| --- | --- | --- | --- |
+| By-law 05-200 s. 4.33 rule values | `data/hamilton/adu_rules.csv` | 12 | Krishn (then a planner) |
+| Site and Building Code minimums | `data/hamilton/site_rules.csv` | 5 | Krishn / designer |
+| Build-cost quartiles | `data/hamilton/build_costs.csv` | 2 | Krishn |
+| CMHC rents | `data/hamilton/rents.csv` | 16 | Krishn |
+| Financing programs and CMHC premiums | `financing_programs.csv`, `cmhc_refinance_premiums.csv` | 5 + 5 | Krishn |
+| Permit checklist | `data/hamilton/permit_checklist.csv` | 20 | Krishn |
+
+Also open:
+
+1. Run the Gemini `adk eval` baseline on your laptop and record the score.
+2. Read the City's open-data Acceptable Use Agreement (see `docs/data-licences.md`).
+3. Confirm that zone R1a maps to 05-200 section 15.2.
+4. Run the `bylaw-watch` Action once by hand and check its output.
+5. Phase 3: test with 10 homeowners (fictional or own addresses until sign-off) and sign 3
+   designer or builder partners.
+6. Replace the placeholder wordmark and add a footer contact line when the brand is ready.
