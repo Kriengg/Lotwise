@@ -1,0 +1,2 @@
+-r requirements-dev.txt
+google-adk[eval]==2.17.1

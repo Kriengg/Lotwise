@@ -97,6 +97,7 @@ macOS/Linux: same steps with `python3 -m venv .venv`, `source .venv/bin/activate
 | 15 Mockingbird Mews | Unknown zone, needs review |
 | 3 Fixture Lane | Semi-detached, needs review |
 | 9 Sandbox Street | Site-specific exception 999, needs review |
+| 12 Mock Orange Way | R1a, garden suite passes, up to 56 m2 footprint |
 
 These are fictional. On the free Gemini tier, prompts may be used by Google to improve
 its models, so never enter a real homeowner's address or personal data.
@@ -129,6 +130,30 @@ the City of Hamilton's Open Data Licence." Check the licence terms before commer
 Privacy: the live lookup sends the address to the City's ArcGIS service, and the chat goes to
 Gemini. On the free tier, use only public addresses or your own, never a client's.
 
+## Regression set (Phase 1c)
+
+`tests/eval/cases.json` holds 20 cases with hand-worked expected results: 15 synthetic parcels
+and 5 public civic addresses from the City's live data. They run two ways.
+
+| Run | Command | Needs |
+| --- | --- | --- |
+| Deterministic tools only | `pytest tests/eval` (add `LOTWISE_LIVE_TESTS=1` for the 5 live cases) | Nothing; network for live |
+| Full agent with Gemini | see below | Your AI Studio key |
+
+```powershell
+pip install -r requirements-eval.txt
+python scripts/build_evalsets.py          # only after editing cases.json
+$env:LOTWISE_PARCEL_SOURCE="synthetic"
+adk eval lotwise tests/eval/hamilton_synthetic.evalset.json --config_file_path tests/eval/test_config.json
+$env:LOTWISE_PARCEL_SOURCE="hamilton_open_data"
+adk eval lotwise tests/eval/hamilton_live.evalset.json --config_file_path tests/eval/test_config.json
+```
+
+The agent eval checks that Gemini calls `lookup_parcel`, `assess_hamilton_suites` and
+`get_disclaimer` in order, and passes the address and only the lot facts the homeowner stated.
+The verdicts themselves come from the tools, so the pytest run is what checks the rules.
+A full run uses about 20 to 60 Gemini calls on the free tier.
+
 ## Configuration
 
 | Variable | LOCAL | PROD (Phase 4) |
@@ -144,5 +169,5 @@ Gemini. On the free tier, use only public addresses or your own, never a client'
 ## Next (Phase 1)
 
 1. Sign off each row of `data/hamilton/adu_rules.csv` against the by-law PDF.
-2. Add R1a and the other low-density 05-200 zones to `zones.csv` once each section is checked.
-3. Build a 20-address `adk eval` set.
+2. Run the Gemini `adk eval` on your laptop and record the baseline score.
+3. Phase 2: feasibility and money tools.

@@ -202,8 +202,9 @@ def _detached(p: dict, rules: dict) -> dict:
     sep = _num(rules, "detached_min_separation_rear_m")
     walkway = _num(rules, "detached_min_walkway_m")
 
-    usable_depth = p["rear_yard_depth_m"] - sep - rear
-    usable_width = p["lot_width_m"] - 2 * side
+    # Round to the centimetre so float noise (5.2 - 4.0 - 1.2 = 1e-16) can't pass a zero-depth yard.
+    usable_depth = round(p["rear_yard_depth_m"] - sep - rear, 2)
+    usable_width = round(p["lot_width_m"] - 2 * side, 2)
     if usable_depth <= 0:
         reasons.append(
             f"Rear yard is {p['rear_yard_depth_m']:g} m deep; it needs more than {sep + rear:g} m "
@@ -225,7 +226,7 @@ def _detached(p: dict, rules: dict) -> dict:
         caps["70% of house ground floor"] = (
             p["principal_ground_floor_m2"] * _num(rules, "detached_small_house_footprint_cap_pct") / 100
         )
-    max_footprint = max(min(caps.values()), 0)
+    max_footprint = round(max(min(caps.values()), 0), 1)
     binding = min(caps, key=caps.get)
     max_gfa = min(_num(rules, "detached_max_gfa_m2"), p["principal_gfa_m2"])
 

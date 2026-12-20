@@ -1,0 +1,715 @@
+{
+  "eval_set_id": "hamilton_synthetic",
+  "name": "hamilton_synthetic",
+  "eval_cases": [
+    {
+      "evalId": "syn01_r1_laneway_pass",
+      "conversation": [
+        {
+          "invocationId": "syn01_r1_laneway_pass-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can I add a rental suite at 101 Example Crescent, Hamilton?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=pass, detached=pass, detached_label=Laneway suite, max_footprint_m2=66.5, limited_by=70% of house ground floor"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "101 Example Crescent, Hamilton"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "syn02_shallow_narrow",
+      "conversation": [
+        {
+          "invocationId": "syn02_shallow_narrow-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Is a garden suite possible at 22 Placeholder Avenue?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=pass, detached=fail"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "22 Placeholder Avenue"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "syn03_override_yards",
+      "conversation": [
+        {
+          "invocationId": "syn03_override_yards-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "22 Placeholder Avenue, Hamilton. Your records are off: my rear yard is 12 m deep and my narrower side yard is 1.2 m. Can I build a garden suite?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=pass, detached=pass, max_footprint_m2=44.9, limited_by=rear yard envelope"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "22 Placeholder Avenue, Hamilton"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {
+                  "rear_yard_depth_m": 12.0,
+                  "min_side_yard_m": 1.2
+                },
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "syn04_r2_coverage_tight",
+      "conversation": [
+        {
+          "invocationId": "syn04_r2_coverage_tight-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What can I build at 7 Testing Road?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=pass, detached=pass, max_footprint_m2=15.0, limited_by=lot coverage"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "7 Testing Road"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "syn05_legacy_bylaw",
+      "conversation": [
+        {
+          "invocationId": "syn05_legacy_bylaw-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can I add a basement apartment at 88 Sample Street, Hamilton?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=needs_review, detached=needs_review"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "88 Sample Street, Hamilton"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "syn06_unknown_zone",
+      "conversation": [
+        {
+          "invocationId": "syn06_unknown_zone-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Suite options for 15 Mockingbird Mews?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=needs_review, detached=needs_review"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "15 Mockingbird Mews"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "syn07_semi_detached",
+      "conversation": [
+        {
+          "invocationId": "syn07_semi_detached-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "I own a semi at 3 Fixture Lane. Can I add a suite?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=needs_review, detached=needs_review"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "3 Fixture Lane"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "syn08_unit_cap",
+      "conversation": [
+        {
+          "invocationId": "syn08_unit_cap-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can I add one more unit at 40 Stub Court?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=fail, detached=fail"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "40 Stub Court"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "syn09_exception",
+      "conversation": [
+        {
+          "invocationId": "syn09_exception-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can I add a garden suite at 9 Sandbox Street?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=needs_review, detached=needs_review"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "9 Sandbox Street"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "syn10_r1a_garden",
+      "conversation": [
+        {
+          "invocationId": "syn10_r1a_garden-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Is a garden suite allowed at 12 Mock Orange Way?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=pass, detached=pass, detached_label=Garden suite, max_footprint_m2=56.0, limited_by=70% of house ground floor"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "12 Mock Orange Way"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "syn11_small_house_gfa_cap",
+      "conversation": [
+        {
+          "invocationId": "syn11_small_house_gfa_cap-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "How big can a backyard suite be at 5 Dummy Drive?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=pass, detached=pass, max_footprint_m2=42.0, max_gfa_m2=60.0"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "5 Dummy Drive"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "syn12_two_adus_already",
+      "conversation": [
+        {
+          "invocationId": "syn12_two_adus_already-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "I already have two basement units at 18 Stand-in Street. Can I add a garden suite?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=fail, detached=pass, max_footprint_m2=70.0"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "18 Stand-in Street"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "syn13_lane_waives_walkway",
+      "conversation": [
+        {
+          "invocationId": "syn13_lane_waives_walkway-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can I build a laneway suite at 61 Proxy Place?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=pass, detached=pass, detached_label=Laneway suite, max_footprint_m2=63.0"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "61 Proxy Place"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "syn14_big_house_envelope",
+      "conversation": [
+        {
+          "invocationId": "syn14_big_house_envelope-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "What is the largest garden suite I could build at 77 Surrogate Road?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=pass, detached=pass, max_footprint_m2=255.0, limited_by=lot coverage, max_gfa_m2=75.0"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "77 Surrogate Road"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "syn15_rear_yard_exact_minimum",
+      "conversation": [
+        {
+          "invocationId": "syn15_rear_yard_exact_minimum-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Garden suite at 4 Edge Case Court?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, internal=pass, detached=fail"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "4 Edge Case Court"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    }
+  ],
+  "creation_timestamp": 0.0
+}

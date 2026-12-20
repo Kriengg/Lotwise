@@ -1,0 +1,238 @@
+{
+  "eval_set_id": "hamilton_live",
+  "name": "hamilton_live",
+  "eval_cases": [
+    {
+      "evalId": "live01_holding_downtown",
+      "conversation": [
+        {
+          "invocationId": "live01_holding_downtown-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can a suite be added at 55 York Boulevard, Hamilton?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, zone=D2, parent_bylaw=05-200, internal=needs_review, detached=needs_review"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "55 York Boulevard, Hamilton"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "live02_exception_ancaster",
+      "conversation": [
+        {
+          "invocationId": "live02_exception_ancaster-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Suite options at 300 Wilson Street East, Ancaster?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, zone=C5a, parent_bylaw=05-200, internal=needs_review, detached=needs_review"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "300 Wilson Street East, Ancaster"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "live03_park_zone",
+      "conversation": [
+        {
+          "invocationId": "live03_park_zone-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can I add a suite at 71 Main Street West, Hamilton?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, zone=P3, parent_bylaw=05-200, internal=needs_review, detached=needs_review"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "71 Main Street West, Hamilton"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "live04_ambiguous",
+      "conversation": [
+        {
+          "invocationId": "live04_ambiguous-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can I add a suite at 71 Main Street?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=ambiguous"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "71 Main Street"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    },
+    {
+      "evalId": "live05_legacy_dundas",
+      "conversation": [
+        {
+          "invocationId": "live05_legacy_dundas-1",
+          "userContent": {
+            "parts": [
+              {
+                "text": "Can I add a suite at 71 Main Street, Dundas?"
+              }
+            ],
+            "role": "user"
+          },
+          "finalResponse": {
+            "parts": [
+              {
+                "text": "Expected: lookup=found, parent_bylaw=3581-86 Dundas, internal=needs_review, detached=needs_review"
+              }
+            ],
+            "role": "model"
+          },
+          "intermediateData": {
+            "toolUses": [
+              {
+                "args": {
+                  "address": "71 Main Street, Dundas"
+                },
+                "name": "lookup_parcel"
+              },
+              {
+                "args": {},
+                "name": "assess_hamilton_suites"
+              },
+              {
+                "args": {},
+                "name": "get_disclaimer"
+              }
+            ],
+            "toolResponses": [],
+            "intermediateResponses": []
+          },
+          "creationTimestamp": 0.0
+        }
+      ],
+      "creationTimestamp": 0.0,
+      "finalSessionState": {}
+    }
+  ],
+  "creation_timestamp": 0.0
+}
