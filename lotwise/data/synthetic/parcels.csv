@@ -1,0 +1,6 @@
+parcel_id,address,zone,lot_area_m2,lot_frontage_m,rear_yard_m,side_yard_m,has_lane
+SYN-0001,"101 Example Crescent, Hamilton",R1,520,15.0,12.0,1.5,true
+SYN-0002,"22 Placeholder Avenue, Hamilton",R1a,280,9.0,6.5,0.9,false
+SYN-0003,"7 Testing Road, Hamilton",R2,410,12.0,8.0,1.2,false
+SYN-0004,"88 Sample Street, Hamilton",LEGACY-6593,450,12.5,10.0,1.5,true
+SYN-0005,"15 Mockingbird Mews, Hamilton",ZZ9,400,12.0,9.0,1.2,false
