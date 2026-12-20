@@ -1,13 +1,13 @@
 key,value,unit,clause,amending_bylaws,source_url,verified
-max_dwelling_units_per_lot,4,units,4.33,24-051; 25-075,https://www.hamilton.ca/sites/default/files/2026-08/zoningby-law05-200-section4-generalprovisions-aug2026.pdf,false
-internal_max_adu_single_detached,2,units,4.33.1,24-051; 25-075,https://www.hamilton.ca/sites/default/files/2026-08/zoningby-law05-200-section4-generalprovisions-aug2026.pdf,false
-detached_max_per_lot,1,units,4.33.2,22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-08/zoningby-law05-200-section4-generalprovisions-aug2026.pdf,false
-detached_min_side_setback_m,1.2,m,4.33.2,22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-08/zoningby-law05-200-section4-generalprovisions-aug2026.pdf,false
-detached_min_rear_setback_m,1.2,m,4.33.2,22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-08/zoningby-law05-200-section4-generalprovisions-aug2026.pdf,false
-detached_min_separation_rear_m,4.0,m,4.33.2,22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-08/zoningby-law05-200-section4-generalprovisions-aug2026.pdf,false
-detached_min_walkway_m,1.0,m,4.33.2,22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-08/zoningby-law05-200-section4-generalprovisions-aug2026.pdf,false
-detached_max_height_m,6.0,m,4.33.2,22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-08/zoningby-law05-200-section4-generalprovisions-aug2026.pdf,false
-detached_max_gfa_m2,75,m2,4.33.2,22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-08/zoningby-law05-200-section4-generalprovisions-aug2026.pdf,false
-detached_max_combined_coverage_pct,45,%,4.33.2,22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-08/zoningby-law05-200-section4-generalprovisions-aug2026.pdf,false
-detached_small_house_ground_floor_m2,105,m2,4.33.2,22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-08/zoningby-law05-200-section4-generalprovisions-aug2026.pdf,false
-detached_small_house_footprint_cap_pct,70,%,4.33.2,22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-08/zoningby-law05-200-section4-generalprovisions-aug2026.pdf,false
+max_dwelling_units_per_lot,4,units,4.33 c),24-051; 25-075; 26-179,https://www.hamilton.ca/sites/default/files/2026-12/zoningby-law05-200-section4-generalprovisions-dec16-2026.pdf,false
+internal_max_adu_single_detached,2,units,4.33.1 a) i),24-051; 25-075; 26-179,https://www.hamilton.ca/sites/default/files/2026-12/zoningby-law05-200-section4-generalprovisions-dec16-2026.pdf,false
+detached_max_per_lot,1,units,4.33.2 a),25-075,https://www.hamilton.ca/sites/default/files/2026-12/zoningby-law05-200-section4-generalprovisions-dec16-2026.pdf,false
+detached_min_side_setback_m,1.2,m,4.33.2 d),22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-12/zoningby-law05-200-section4-generalprovisions-dec16-2026.pdf,false
+detached_min_rear_setback_m,1.2,m,4.33.2 d),22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-12/zoningby-law05-200-section4-generalprovisions-dec16-2026.pdf,false
+detached_min_separation_rear_m,4.0,m,4.33.2 g) i),22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-12/zoningby-law05-200-section4-generalprovisions-dec16-2026.pdf,false
+detached_min_walkway_m,1.0,m,4.33.2 f),22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-12/zoningby-law05-200-section4-generalprovisions-dec16-2026.pdf,false
+detached_max_height_m,6.0,m,4.33.2 h),22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-12/zoningby-law05-200-section4-generalprovisions-dec16-2026.pdf,false
+detached_max_gfa_m2,75,m2,4.33.2 i),22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-12/zoningby-law05-200-section4-generalprovisions-dec16-2026.pdf,false
+detached_max_combined_coverage_pct,45,%,4.33.2 i) i),22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-12/zoningby-law05-200-section4-generalprovisions-dec16-2026.pdf,false
+detached_small_house_ground_floor_m2,105,m2,4.33.2 i) ii),22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-12/zoningby-law05-200-section4-generalprovisions-dec16-2026.pdf,false
+detached_small_house_footprint_cap_pct,70,%,4.33.2 i) ii),22-132; 22-197; 23-079; 24-051; 25-033,https://www.hamilton.ca/sites/default/files/2026-12/zoningby-law05-200-section4-generalprovisions-dec16-2026.pdf,false
