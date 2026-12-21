@@ -9,9 +9,20 @@ SERVICE=lotwise
 gcloud config set project "$PROJECT"
 gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com
 PNUM=$(gcloud projects describe "$PROJECT" --format='value(projectNumber)')
-gcloud projects add-iam-policy-binding "$PROJECT" \
-  --member="serviceAccount:${PNUM}-compute@developer.gserviceaccount.com" \
-  --role=roles/run.builder --condition=None --quiet >/dev/null
+SA="${PNUM}-compute@developer.gserviceaccount.com"
+# Cloud Build runs as the Compute Engine default service account: Cloud Run Builder (documented)
+# plus Cloud Build Service Account (reads the uploaded source). Wait once if anything was added.
+NEEDWAIT=""
+for ROLE in roles/run.builder roles/cloudbuild.builds.builder; do
+  if [ -z "$(gcloud projects get-iam-policy "$PROJECT" --flatten='bindings[].members' \
+        --filter="bindings.role=$ROLE AND bindings.members=serviceAccount:$SA" \
+        --format='value(bindings.role)')" ]; then
+    gcloud projects add-iam-policy-binding "$PROJECT" --member="serviceAccount:$SA" \
+      --role="$ROLE" --condition=None --quiet >/dev/null
+    NEEDWAIT=1
+  fi
+done
+if [ -n "$NEEDWAIT" ]; then echo "New IAM grants added. Waiting 2 minutes..."; sleep 120; fi
 
 gcloud run deploy "$SERVICE" --source . --region "$REGION" --allow-unauthenticated \
   --min-instances 0 --max-instances 2 --cpu 1 --memory 512Mi --concurrency 40 --timeout 60 \
@@ -25,4 +36,4 @@ echo "Lotwise is live: $URL"
 echo "  Agent card: $URL/.well-known/agent-card.json"
 echo "  MCP:        $URL/mcp"
 echo "  llms.txt:   $URL/llms.txt"
-curl -s "$URL/healthz"; echo
+curl -s "$URL/health"; echo

@@ -89,7 +89,8 @@ def test_ai_summary_ignored_unless_enabled(client):
 
 
 def test_healthz(client):
-    assert client.get("/healthz").text == "ok"
+    assert client.get("/health").text == "ok"
+    assert client.get("/healthz").text == "ok"  # local alias; Cloud Run reserves /healthz
 
 
 @pytest.mark.parametrize("raw,expected", [
