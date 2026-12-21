@@ -3,3 +3,6 @@ google-adk==2.17.1
 jinja2==3.1.6
 # Branded PDF report (lotwise/web/pdf.py): pure-Python wheel, needs only Pillow (has Windows wheels)
 reportlab==5.1.3
+# Agent-facing endpoints (lotwise/web/agent_api.py): official MCP and A2A Python SDKs
+mcp==2.4.0
+a2a-sdk[fastapi]==1.4.1
