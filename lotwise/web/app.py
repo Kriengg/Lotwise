@@ -149,7 +149,7 @@ def create_app() -> FastAPI:
         response.headers["Content-Security-Policy"] = CSP
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers["Referrer-Policy"] = "no-referrer"
-        if request.url.path != "/healthz" and not request.url.path.startswith("/static"):
+        if request.url.path not in ("/health", "/healthz") and not request.url.path.startswith("/static"):
             response.headers["Cache-Control"] = "no-store"
         return response
 
@@ -209,7 +209,10 @@ def create_app() -> FastAPI:
     async def llms_txt() -> str:
         return agent_api.llms_txt()
 
-    @app.get("/healthz", response_class=PlainTextResponse)
+    # /health: Cloud Run's Google front end reserves paths ending in "z" (it answers /healthz
+    # itself with a 404), so public checks use /health. /healthz stays for local tools.
+    @app.get("/health", response_class=PlainTextResponse)
+    @app.get("/healthz", response_class=PlainTextResponse, include_in_schema=False)
     async def healthz() -> str:
         return "ok" if (data_dir() / "hamilton" / "adu_rules.csv").exists() else "missing data"
 

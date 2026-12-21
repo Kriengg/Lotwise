@@ -9,7 +9,7 @@ What you get: one public HTTPS URL in **Toronto (`northamerica-northeast2`)** se
 | `/a2a/jsonrpc`, `/a2a/rest` | Other agents | A2A JSON-RPC and HTTP+JSON bindings |
 | `/mcp` | MCP clients (Claude, ADK, IDEs) | MCP Streamable HTTP server, stateless, 3 read-only tools |
 | `/llms.txt` | Crawlers and agents | Plain-language map of the above, with an example call |
-| `/healthz` | Cloud Run, you | `ok` when the rule tables are present |
+| `/health` | Cloud Run, you | `ok` when the rule tables are present (not `/healthz`: Cloud Run reserves paths ending in `z`) |
 
 The deployment stays in **test mode** (`LOTWISE_ENV=demo`): test banner on every page and PDF,
 fictional parcels only (`LOTWISE_PARCEL_SOURCE=synthetic`), **no Gemini call** (the AI summary
@@ -64,7 +64,7 @@ Shell or Linux: `deploy/cloudrun-deploy.sh`):
    2 minutes if either grant is new, because new grants take a couple of minutes to propagate;
 3. runs `gcloud run deploy lotwise --source .` (Cloud Build builds the repo's `Dockerfile`);
 4. sets `LOTWISE_PUBLIC_URL` to the new service URL so the agent card and `llms.txt` point at it;
-5. prints the URLs and calls `/healthz`.
+5. prints the URLs and calls `/health`.
 
 If the build still fails with `PERMISSION_DENIED ... could not resolve source` (the build account
 cannot read the `run-sources-...` bucket), wait two more minutes and run the script again. To
@@ -74,7 +74,7 @@ check the grants: `gcloud projects get-iam-policy YOUR_PROJECT_ID --flatten="bin
 ## Check it
 
 ```bat
-curl https://YOUR-URL/healthz
+curl https://YOUR-URL/health
 curl https://YOUR-URL/.well-known/agent-card.json
 curl -s https://YOUR-URL/a2a/rest/message:send -H "Content-Type: application/json" -H "A2A-Version: 1.0" -d "{\"message\":{\"role\":\"ROLE_USER\",\"messageId\":\"m1\",\"parts\":[{\"text\":\"101 Example Crescent\"}]}}"
 ```

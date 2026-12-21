@@ -36,4 +36,4 @@ echo "Lotwise is live: $URL"
 echo "  Agent card: $URL/.well-known/agent-card.json"
 echo "  MCP:        $URL/mcp"
 echo "  llms.txt:   $URL/llms.txt"
-curl -s "$URL/healthz"; echo
+curl -s "$URL/health"; echo
