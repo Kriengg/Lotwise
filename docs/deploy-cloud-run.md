@@ -57,14 +57,19 @@ The script ([deploy/cloudrun-deploy.cmd](../deploy/cloudrun-deploy.cmd); bash ve
 Shell or Linux: `deploy/cloudrun-deploy.sh`):
 
 1. enables the Cloud Run, Cloud Build and Artifact Registry APIs;
-2. grants the build service account `roles/run.builder` (required for source deploys, per
-   [Deploy services from source code](https://docs.cloud.google.com/run/docs/deploying-source-code));
+2. grants the build service account (`PROJECT_NUMBER-compute@developer.gserviceaccount.com`)
+   `roles/run.builder` (required for source deploys, per
+   [Deploy services from source code](https://docs.cloud.google.com/run/docs/deploying-source-code))
+   and `roles/cloudbuild.builds.builder` (lets the build read the uploaded source), then waits
+   2 minutes if either grant is new, because new grants take a couple of minutes to propagate;
 3. runs `gcloud run deploy lotwise --source .` (Cloud Build builds the repo's `Dockerfile`);
 4. sets `LOTWISE_PUBLIC_URL` to the new service URL so the agent card and `llms.txt` point at it;
 5. prints the URLs and calls `/healthz`.
 
-If step 3 fails with a permission error on the first run, wait two minutes (IAM propagation) and
-run the script again.
+If the build still fails with `PERMISSION_DENIED ... could not resolve source` (the build account
+cannot read the `run-sources-...` bucket), wait two more minutes and run the script again. To
+check the grants: `gcloud projects get-iam-policy YOUR_PROJECT_ID --flatten="bindings[].members"
+--filter="bindings.members:-compute@developer" --format="value(bindings.role)"`.
 
 ## Check it
 

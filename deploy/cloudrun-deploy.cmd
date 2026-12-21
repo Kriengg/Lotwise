@@ -15,9 +15,18 @@ set SERVICE=lotwise
 call gcloud config set project %PROJECT% || exit /b 1
 call gcloud services enable run.googleapis.com cloudbuild.googleapis.com artifactregistry.googleapis.com || exit /b 1
 
-:: Cloud Build runs as the Compute Engine default service account; it needs Cloud Run Builder.
+:: Cloud Build runs as the Compute Engine default service account. It needs Cloud Run Builder
+:: (Google's documented role) and Cloud Build Service Account (reads the uploaded source).
+:: New grants take a couple of minutes to propagate, so wait once when anything was added.
 for /f "delims=" %%n in ('gcloud projects describe %PROJECT% --format="value(projectNumber)"') do set PNUM=%%n
-call gcloud projects add-iam-policy-binding %PROJECT% --member=serviceAccount:%PNUM%-compute@developer.gserviceaccount.com --role=roles/run.builder --condition=None --quiet >nul || exit /b 1
+set SA=%PNUM%-compute@developer.gserviceaccount.com
+set NEEDWAIT=
+call :grant roles/run.builder || exit /b 1
+call :grant roles/cloudbuild.builds.builder || exit /b 1
+if defined NEEDWAIT (
+  echo New IAM grants added. Waiting 2 minutes for them to propagate...
+  timeout /t 120 /nobreak >nul
+)
 
 call gcloud run deploy %SERVICE% --source . --region %REGION% --allow-unauthenticated ^
   --min-instances 0 --max-instances 2 --cpu 1 --memory 512Mi --concurrency 40 --timeout 60 ^
@@ -35,3 +44,12 @@ echo   llms.txt:   %URL%/llms.txt
 curl -s %URL%/healthz
 echo.
 endlocal
+exit /b 0
+
+:grant
+set FOUND=
+for /f "delims=" %%x in ('gcloud projects get-iam-policy %PROJECT% --flatten="bindings[].members" --filter="bindings.role=%1 AND bindings.members=serviceAccount:%SA%" --format="value(bindings.role)"') do set FOUND=1
+if defined FOUND exit /b 0
+call gcloud projects add-iam-policy-binding %PROJECT% --member=serviceAccount:%SA% --role=%1 --condition=None --quiet >nul || exit /b 1
+set NEEDWAIT=1
+exit /b 0
